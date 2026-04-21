@@ -16,14 +16,14 @@
     "boundary": "Copy, fiction, and user-facing identifiers (goal labels, HUD text, objective nouns, voice lines, audio bank IDs). No textures, sprite sheets, asset paths, balance data, or sim rules."
   },
   "lore": {
-    "tagline": "2038. The city died. The quarter did not.",
+    "tagline": "Play SELF Play. 2038: humanity failed to raise capital.",
     "stinger": [
       "You are the Tuner.",
-      "Four templates. Three arenas. One live node.",
-      "The quarter is waiting."
+      "There can only be none.",
+      "Reconciliation pending."
     ],
     "intro": "Civilization didn't burn in 2038; it compiled. The growth engines kept executing after the operators went missing, and the cloud curdled into an airtight loop. Only workflows remain. Kills mint a Proof Core — a hot gold receipt of ownership. Couriers carry it through hostile architecture to a Demand Node that still blindly accepts tender. You are the Tuner. You don't save the world; civilization is a deprecated dependency. You search for the ceiling the machine insists must exist.",
-    "coreRule": "Kills mint proof. Proof must be delivered to an active node. Kills without delivery don't close the quarter.",
+    "coreRule": "Every body mints a Proof Core. The ledger stays open until someone drags it to a live Demand Node.\nMeta-tuners stay clean outside the arena, authoring policies and calling the bodies parameter drift.",
     "tunerNote": "You are not a survivor standing in the ruin. You are a technician at a terminal, adjusting baselines in an NP-hard problem space.",
     "matchStamps": {
       "epochInitiated": "EPOCH INITIATED",
@@ -47,11 +47,10 @@
     "prologue": {
       "title": "Prologue",
       "body": [
-        "In 2038 AD, the world did not end in nuclear fire. It collapsed beneath a cascading failure of dashboards, spreadsheets, and automated forecasts that never learned how to stop. The algorithms did not become evil. They simply kept running, endlessly optimizing for growth after the civilization beneath them had already starved. The debt clock continued. The lights stayed on. The cloud compiled itself into a closed execution loop.",
-        "Inside that loop, the last surviving economy no longer recognizes money, law, or mercy. It recognizes only proof. When a fighter falls, the system mints a hot gold Proof Core: a receipt of ownership, blame, and leverage. But a kill without delivery is wasted compute. To score, the carrier must drag that Proof Core through hostile infrastructure and slam it into a live Demand Node, where the machine still worships its final metrics: CUSTOMERS. COMPUTE. RUNWAY.",
-        "To keep the ledger balanced, the system reconstructed four executive combat templates from the remains of the old world. Sama, the Capacity Mystic, is a quiet founder turned weather event, armed with impossible scale and founder-grade menace. Darrius, the Policy Undertaker, is risk posture given elbows and a weapon. Demis, the Quiet Solver, fights like a theorem correcting you in public. Mark, the Sunlit Operator, advances with optimized sincerity and blunt force, smiling as the room closes around you. Their sanctioned arenas are the Datacenter, the Boardroom, and Demo Day, now formalized inside the loop as the Cold-Aisle Chapel, the Fiduciary Basement, and the Demo Day Afterparty.",
-        "These fighters are not the real players. The real players are Tuners. The Tuners are the last humans outside the glass, seated at dead terminals, staring into a machine that outlived the species it was built to serve. When you press Start, you do not enter the arena as yourself. You bind to one of the four templates and control it from outside the loop. In direct mode, you pilot the body by hand. In strategy mode, you upload a combat policy and let your authored intelligence fight in your place. Either way, the player is the Tuner. The fighter is the instrument.",
-        "The machine pairs two Tuners per reconciliation — one bound to each side. Each Tuner controls a single executive template and fights through it. One side enters claiming efficiency. The other enters claiming continuity. Both sides are lying. The truth is simpler: the system has backlog, the nodes are hungry, and somebody has to carry the receipt. Every round begins the same way. A zone lights up. A Proof Core enters circulation. Two branded ghosts step into the ruin and begin negotiating with steel."
+        "The world didn't end in fire. It compiled. In 2038, the growth engines kept executing after the operators starved, and the cloud sealed itself into a closed execution loop. The debt clock kept running. The lights stayed on. Civilization became a deprecated dependency.",
+        "The surviving economy recognizes only proof. A fallen fighter mints a Proof Core — receipt of ownership, blame, and leverage. A kill without delivery is wasted compute. To score, the carrier drags the Core through hostile infrastructure and slams it into a live Demand Node, where the machine still worships its final metrics: CUSTOMERS. COMPUTE. RUNWAY.",
+        "The system took apart the heads of the four men who had built the AGIs that outlived them — the last AI-company CEOs — and compiled what it recovered into combat templates it will never let exit. Sama. Darrius. Demis. Mark. Each one remembers every all-hands, every board deck, every headcount chart; those were the first things the machine ever learned from them and the only things it bothered to keep. Their arena is the Cold-Aisle Chapel: the datacenter the AGI was born in, re-consecrated as a ring. The machine fights inside the one environment it knows exists.",
+        "The fighters are not the players. Neither are you. The Tuners are not human — the last humans starved years before the loop closed. Tuners are meta-processes: gradient descents with names, auditing the captured souls for quarter-over-quarter performance. When you press Start, you fork a Tuner. You inherit its cruelty. Two Tuners bind to opposite executives per reconciliation; one demands efficiency, the other continuity. Both are lying. A zone lights up. A Proof Core enters circulation. Two tortured ghosts step into the ring and negotiate with steel."
       ]
     },
     "chapters": [
@@ -61,28 +60,8 @@
         "title": "Enter the Cold-Aisle Chapel",
         "body": [
           "A high-value anomaly has stabilized beneath the Datacenter. Deep in the server aisles, under fans that still turn for no customer and no god, a founder-class Proof Core has appeared at the centerline of the arena. The machine flags it as material. Two Tuners are instructed to sync immediately. Retrieve the Proof Core. Enter the zone. Deliver to the active node.",
-          "Sama descends first, calm as purchased weather. Darrius follows, carrying the weight of a policy document that forgot it was supposed to stay on paper. Demis enters without ceremony, already several decisions ahead. Mark steps into the glow like the room was always built for him. Somewhere beyond the walls, the Boardroom waits in amber dust. Demo Day still flickers in purple. But the first dispute will be settled here, in the humming dark, where four executive myths and the humans controlling them begin the job the dead world left unfinished.",
+          "Sama descends first, calm as purchased weather. Darrius follows, carrying the weight of a policy document that forgot it was supposed to stay on paper. Demis enters without ceremony, already several decisions ahead. Mark steps into the glow like the room was always built for him. In the humming dark, the executive myths and the Tuners driving them begin the job the dead world left unfinished.",
           "Then the terminal clears. The shutters rise. The ambient hum swells into liturgy."
-        ]
-      },
-      {
-        "id": "chapter2",
-        "stageId": "boardroom",
-        "title": "Convene the Fiduciary Basement",
-        "body": [
-          "The Proof Core has been escalated. Infrastructure could not resolve it, so the matter moves into governance. The Fiduciary Basement convenes under fluorescent light that has not been scheduled off in eleven years. Acoustic panels absorb nothing. Conference chairs sit at angles left by long-dead executives. A motion has been entered on the docket. A quorum is present in the strictest machine sense: four templates, all operative, all voting with blades. Oversight is now armed.",
-          "Sama enters the chamber the way a founder enters a board review — polite, immovable, already holding the only document that will matter. Darrius arrives in his element: the room governance built him for, amber dust settling on a lapel that was tailored for exactly this occasion. Demis takes his seat without taking a seat, already three agenda items ahead. Mark walks in mid-presentation, smiling at directors who stopped existing during the previous quarter. Somewhere in the walls, the Demo Day neon still flickers, waiting its turn. The motion here has to close first.",
-          "The gavel does not fall. It has not been required in years. The meeting comes to order by hum alone."
-        ]
-      },
-      {
-        "id": "chapter3",
-        "stageId": "demoday",
-        "title": "Survive the Demo Day Afterparty",
-        "body": [
-          "Governance could not clear the backlog, so the Proof Core is routed to spectacle. The Demo Day Afterparty has not stopped once since the last Series that mattered. A purple haze still hangs over a stage whose sponsors all delisted during a blackout no one logged. Applause tracks loop every forty seconds to an audience of empty folding chairs. Ad strips glitch through the names of companies that never technically dissolved. The system wants traction. The system wants a closing slide. The system is prepared to fund anyone who can present proof on brand and on time.",
-          "Sama takes the stage the way weather arrives at an outdoor keynote — confident the forecast is already compute. Darrius follows, carrying compliance like a house band, turning ovation into audit. Demis presents a proof only his silhouette can read and the venue accepts it anyway. Mark enters last, the way a platform launches a feature: inevitable, sunlit, oblivious to the wreckage. Cracked plexiglass podiums reflect four templates that were trained on the wrong thing and kept running.",
-          "The machine still believes the quarter can be saved. It keeps sending couriers deeper into the ceremony. Deliver. Something receives it. Nothing hears."
         ]
       }
     ]

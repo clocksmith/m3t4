@@ -32,6 +32,12 @@ export function createPathRouter({
     if (statusEl) statusEl.textContent = text;
   }
 
+  // The shell's static canonical names /live; each rendered route names itself.
+  function syncCanonical(path) {
+    const link = globalThis.document?.querySelector?.('link[rel="canonical"]');
+    if (link) link.setAttribute("href", new URL(path, link.href).href);
+  }
+
   function routeEnabled(route) {
     const feature = featureForRoute(route);
     return !feature || features[feature] === true;
@@ -133,6 +139,7 @@ export function createPathRouter({
     currentRoute = activeName;
     currentPath = canonicalPath;
     mode.mount(appEl, { setStatus, route: activeName, features });
+    syncCanonical(routeToPath(activeName));
     onPageView(activeName);
   }
 

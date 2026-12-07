@@ -1,6 +1,103 @@
+# m3t4.ai crawler policy: every public page is open to search engines and AI
+# crawlers. Only APIs, compute receipts/contact data and admin are excluded.
+# A named group replaces the * group for that bot, so each repeats the Disallows.
+
 User-agent: *
+Allow: /
 Disallow: /api/
 Disallow: /compute/public/receipt-log/
 Disallow: /compute/public/contact-map/
 Disallow: /compute/admin/
-Crawl-delay: 30
+
+User-agent: GPTBot
+Allow: /
+Disallow: /api/
+Disallow: /compute/public/receipt-log/
+Disallow: /compute/public/contact-map/
+Disallow: /compute/admin/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /api/
+Disallow: /compute/public/receipt-log/
+Disallow: /compute/public/contact-map/
+Disallow: /compute/admin/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /api/
+Disallow: /compute/public/receipt-log/
+Disallow: /compute/public/contact-map/
+Disallow: /compute/admin/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /api/
+Disallow: /compute/public/receipt-log/
+Disallow: /compute/public/contact-map/
+Disallow: /compute/admin/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /api/
+Disallow: /compute/public/receipt-log/
+Disallow: /compute/public/contact-map/
+Disallow: /compute/admin/
+
+User-agent: Claude-User
+Allow: /
+Disallow: /api/
+Disallow: /compute/public/receipt-log/
+Disallow: /compute/public/contact-map/
+Disallow: /compute/admin/
+
+User-agent: anthropic-ai
+Allow: /
+Disallow: /api/
+Disallow: /compute/public/receipt-log/
+Disallow: /compute/public/contact-map/
+Disallow: /compute/admin/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /api/
+Disallow: /compute/public/receipt-log/
+Disallow: /compute/public/contact-map/
+Disallow: /compute/admin/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /api/
+Disallow: /compute/public/receipt-log/
+Disallow: /compute/public/contact-map/
+Disallow: /compute/admin/
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /api/
+Disallow: /compute/public/receipt-log/
+Disallow: /compute/public/contact-map/
+Disallow: /compute/admin/
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /api/
+Disallow: /compute/public/receipt-log/
+Disallow: /compute/public/contact-map/
+Disallow: /compute/admin/
+
+User-agent: CCBot
+Allow: /
+Disallow: /api/
+Disallow: /compute/public/receipt-log/
+Disallow: /compute/public/contact-map/
+Disallow: /compute/admin/
+
+User-agent: meta-externalagent
+Allow: /
+Disallow: /api/
+Disallow: /compute/public/receipt-log/
+Disallow: /compute/public/contact-map/
+Disallow: /compute/admin/
+
+Sitemap: https://m3t4.ai/sitemap.xml

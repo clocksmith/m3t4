@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../client/', import.meta.url));
 const historical = new Set(['history','history/','rules','intro','tune','live','duel','roster','about','compute','build','profile','spectate']);
 const modelRedirects = JSON.parse(readFileSync(fileURLToPath(new URL('../firebase.json', import.meta.url)), 'utf8')).hosting.redirects || [];
-const MIME = { '.js':'text/javascript', '.mjs':'text/javascript', '.css':'text/css', '.html':'text/html', '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png', '.jpg':'image/jpeg', '.webp':'image/webp', '.ico':'image/x-icon', '.wasm':'application/wasm', '.ttf':'font/ttf', '.wgsl':'text/plain' };
+const MIME = { '.js':'text/javascript', '.mjs':'text/javascript', '.css':'text/css', '.html':'text/html', '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png', '.jpg':'image/jpeg', '.webp':'image/webp', '.ico':'image/x-icon', '.wasm':'application/wasm', '.ttf':'font/ttf', '.wgsl':'text/plain', '.txt':'text/plain; charset=utf-8', '.xml':'application/xml' };
 export function createDevServer({ modelRoot = null } = {}) {
   return createServer((req,res) => {
     try {

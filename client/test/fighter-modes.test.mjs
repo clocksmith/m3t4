@@ -19,7 +19,7 @@ test('primary navigation offers Watch, Tune and Play with existing routes', () =
   const doc=documentFor(readFileSync(new URL('../history/index.html',import.meta.url),'utf8'));
   const links=[...doc.querySelectorAll('#topnav [data-nav="primary"]')];
   assert.deepEqual(links.map(a=>a.textContent.trim()),['Watch','Tune','Play']);
-  assert.deepEqual(links.map(a=>a.getAttribute('href')),['/live','/tune','/duel']);
+  assert.deepEqual(links.map(a=>a.getAttribute('href')),['/watch','/tune','/duel']);
   assert.ok(links[1].dataset.routeGroup.split(' ').includes('roster'));
   assert.equal(doc.querySelector('#account').dataset.state,'anon');
 });

@@ -18,7 +18,7 @@ export function mount(root, { setStatus }) {
     <nav aria-label="Related">
       <a href="/duel">Play</a>
       <a href="/watch">Watch</a>
-      <a href="/live">Watch live</a>
+      <a href="/watch">Watch live</a>
       <a href="/tune">Tune</a>
       <a href="/roster">Roster</a>
       <a href="/rules">Rules</a>

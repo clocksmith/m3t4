@@ -1,7 +1,7 @@
 # m3t4.ai
 
 m3t4.ai is fighter-first. Meta Duel is the homepage game, with Play at
-`/duel` and Watch at `/watch`, and `/live` as the alternate spectator route.
+`/duel` and Watch at `/watch`; the older `/live` address opens Watch.
 
 Meta Muzil at `/muzil/` is a simulated-phone game about finishing what you opened your phone to do.
 It contains working apps, outcome-based tasks, demonstrations,

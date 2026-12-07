@@ -17,7 +17,7 @@ document.querySelector('#run').onclick=async()=>{
   const portraitOnly=new URLSearchParams(location.search).get('portrait')==='1';
   for(const [width,height] of portraitOnly?[[390,844]]:[[1180,757],[390,844],[844,390]]){
    let reference=null;
-   for(const route of ['live','tune','duel']){
+   for(const route of ['watch','tune','duel']){
     const frame=document.createElement('iframe');frame.width=width;frame.height=height;frame.title=route;host.replaceChildren(frame);frame.src='/'+route;
     await until(()=>frame.contentDocument?.readyState==='complete'&&frame.contentDocument.querySelector('.arena-frame canvas'));
     const doc=frame.contentDocument;
@@ -50,12 +50,12 @@ document.querySelector('#run').onclick=async()=>{
     assert(dialog.open,'dialog did not open');
     if(route==='duel')assert(!doc.querySelector('.duel-touch-control.is-pressed'),'held touch input was not released');assert(dialog.contains(doc.activeElement),'focus escaped dialog');
     assert(equal(before,rect(canvas)),'opening dialog moves arena');
-    await wait(120);if(route!=='live')assert(tick()===pausedTick,'local preview advanced behind settings');
+    await wait(120);if(route!=='watch')assert(tick()===pausedTick,'local preview advanced behind settings');
     const drect=rect(dialog);assert(drect.width<=width&&drect.height<=height,'dialog does not fit viewport');
     dialog.querySelector('[data-dialog-close]').click();await wait(80);
     assert(!dialog.open,'dialog did not close');assert(doc.activeElement===opener,'opener focus not restored');
     assert(doc.querySelector('.arena-frame canvas')===canvas,'canvas was recreated');assert(equal(before,rect(canvas)),'closing dialog moves arena');
-    if(route!=='live'){
+    if(route!=='watch'){
       assert(seed()===originalSeed,'dialog replaced match seed');
       await until(()=>tick()>pausedTick);
       pause.click();await wait(40);const manualTick=tick();
@@ -63,7 +63,7 @@ document.querySelector('#run').onclick=async()=>{
       assert(tick()===manualTick,'closing settings resumed a manually paused match');
       pause.click();
     }
-    rows.push({viewport:[width,height],route,rect:before,dialogFits:true,canvasPreserved:true,pause:route==='live'?'continues':'preserved',touch:route==='duel'?'44px minimum, in-frame, released on settings':'not applicable'});
+    rows.push({viewport:[width,height],route,rect:before,dialogFits:true,canvasPreserved:true,pause:route==='watch'?'continues':'preserved',touch:route==='duel'?'44px minimum, in-frame, released on settings':'not applicable'});
     result.textContent=JSON.stringify({status:'running',rows},null,2);
    }
   }

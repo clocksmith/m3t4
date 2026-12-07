@@ -29,10 +29,10 @@ test("sitemap and llms.txt list the public pages discovered from the hosted HTML
   const pages = discoverPages();
   assert.deepEqual(validate(pages, robots), []);
   const locs = pages.map((page) => page.loc);
-  for (const loc of ["https://m3t4.ai/", "https://m3t4.ai/watch", "https://m3t4.ai/duel", "https://m3t4.ai/archive/", "https://m3t4.ai/muzil/"]) {
+  for (const loc of ["https://m3t4.ai/", "https://m3t4.ai/watch", "https://m3t4.ai/duel", "https://m3t4.ai/archive/"]) {
     assert.ok(locs.includes(loc), `${loc} missing`);
   }
-  for (const excluded of ["https://m3t4.ai/live", "https://m3t4.ai/history/", "https://m3t4.ai/mandate-2038/"]) {
+  for (const excluded of ["https://m3t4.ai/live", "https://m3t4.ai/history/", "https://m3t4.ai/mandate-2038/", "https://m3t4.ai/muzil/"]) {
     assert.ok(!locs.includes(excluded), `${excluded} must stay out (legacy path, non-canonical shell or noindex)`);
   }
   assert.equal(new Set(locs).size, locs.length);
@@ -47,7 +47,7 @@ test("sitemap and llms.txt list the public pages discovered from the hosted HTML
 });
 
 test("public pages carry canonical, Open Graph and one JSON-LD block", () => {
-  for (const rel of ["index.html", "archive/index.html", "muzil/index.html", "history/index.html"]) {
+  for (const rel of ["index.html", "archive/index.html", "history/index.html"]) {
     const html = fs.readFileSync(path.join(clientDir, rel), "utf8");
     assert.match(html, /<meta name="description" content="[^"]+">/, rel);
     assert.match(html, /<link rel="canonical" href="https:\/\/m3t4\.ai\/[^"]*">/, rel);

@@ -110,7 +110,7 @@ function publicStatsPanelHtml() {
           <h3>Network</h3>
           <div id="compute-public-note" class="tight">loading</div>
         </div>
-        ${linkButtonHtml({ href: "/live", text: "live compute view", attrs: { title: "Open the live match compute mosaic" } })}
+        ${linkButtonHtml({ href: "/watch", text: "live compute view", attrs: { title: "Open the live match compute mosaic" } })}
       </div>
       <div class="compute-public-grid">
         <div><span>network score</span><strong id="compute-public-score">0</strong></div>
@@ -158,7 +158,7 @@ function contactMapPanelHtml() {
           <div class="tight compute-scope-tag">community-wide · all workers</div>
           <div id="compute-contact-map-note" class="tight">loading</div>
         </div>
-        ${linkButtonHtml({ href: "/live", text: "live bundle view", attrs: { title: "Watch active bundle chunks on the Live page" } })}
+        ${linkButtonHtml({ href: "/watch", text: "live bundle view", attrs: { title: "Watch active bundle chunks on the Watch page" } })}
       </div>
       <div id="compute-contact-map-yours" class="compute-contact-map-yours" hidden></div>
       <div class="compute-contact-map-summary">

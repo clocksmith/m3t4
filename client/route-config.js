@@ -21,8 +21,8 @@ export const LEGACY_HASH = {
   practice: "tune",
   lore: "about",
   rules: "rules",
-  spectate: "live",
-  watch: "live",
+  spectate: "watch",
+  live: "watch",
   build: "tune",
   profile: "roster",
 };

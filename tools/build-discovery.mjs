@@ -41,7 +41,7 @@ function routeModules() {
   return modules;
 }
 
-// The router replaces a legacy path (/watch) with its target route (/live).
+// The router replaces a legacy path (/live) with its target route (/watch).
 function legacyPaths() {
   const source = fs.readFileSync(path.join(clientDir, "route-config.js"), "utf8");
   const body = source.match(/export const LEGACY_HASH = \{([\s\S]*?)\};/)[1];

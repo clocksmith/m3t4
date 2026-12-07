@@ -194,11 +194,11 @@ try {
     assert.equal(await page.locator('#topnav [data-route="tune"]').getAttribute("aria-current"), "page");
     assert.equal(await page.evaluate(() => Boolean(sessionStorage.getItem("m3t4:pendingSubmit"))), true, "save handoff preserves config");
 
-    for (const [route, heading] of [["/live", "Watch"], ["/duel", "Play"], ["/about", "About"], ["/intro", null]]) {
+    for (const [route, heading] of [["/watch", "Watch"], ["/duel", "Play"], ["/about", "About"], ["/intro", null]]) {
       await page.goto(origin + route);
       await page.waitForFunction(() => document.querySelector("#app")?.children.length > 0);
       if (heading) assert.match(await page.locator("#app").textContent(), new RegExp(heading, "i"));
-      if (route === "/live") {
+      if (route === "/watch") {
         assert.match(await page.locator(".page-subtitle").textContent(), /archive/);
         await page.waitForFunction(() => document.querySelector("#stat-p1")?.textContent?.startsWith("@"));
         await page.waitForFunction(() => window.uiSmokeSpriteDraws > 4);

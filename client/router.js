@@ -32,7 +32,7 @@ export function createPathRouter({
     if (statusEl) statusEl.textContent = text;
   }
 
-  // The shell's static canonical names /live; each rendered route names itself.
+  // The shell's static canonical names /watch; each rendered route names itself.
   function syncCanonical(path) {
     const link = globalThis.document?.querySelector?.('link[rel="canonical"]');
     if (link) link.setAttribute("href", new URL(path, link.href).href);

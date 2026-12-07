@@ -152,8 +152,7 @@ export function buildLlms(pages) {
     "",
     `> ${home.description}`,
     "",
-    "m3t4.ai is fighter-first. Meta Duel is the homepage game: play it at /duel or watch matches at /watch. "
-      + "Meta Muzil, a simulated-phone game about finishing what you opened your phone to do, is in the archive.",
+    "m3t4.ai is fighter-first. Meta Duel is the homepage game: play it at /duel or watch matches at /watch.",
     "",
     "## Meta Duel",
     "",

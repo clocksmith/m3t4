@@ -39,6 +39,30 @@
   padding-left: 12px;
 }
 
+/* About uses one consistent, unadorned reading column. */
+.about-page .page-header-row {
+  padding-inline: 0;
+}
+
+.about-page .page-header-row .page-title {
+  font-size: 22px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.about-page .rules-about-copy h2 {
+  color: var(--ui-text);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.about-page .rules-about-copy p {
+  border-left: 0;
+  padding-left: 0;
+}
+
 .rules-related {
   display: flex;
   align-items: center;

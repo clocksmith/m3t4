@@ -8,6 +8,7 @@ import { duelPageHtml } from '../modes/duel.js';
 import { profileDashboardHtml } from '../modes/profile.js';
 import { hudAvatarSideAt } from '../render/index.js';
 import { mountArenaShell } from '../ui/arena-shell.js';
+import { mount as mountAbout } from '../modes/about.js';
 
 function documentFor(html) {
   const window = new Window();
@@ -22,6 +23,21 @@ test('primary navigation offers Watch, Tune and Play with existing routes', () =
   assert.deepEqual(links.map(a=>a.getAttribute('href')),['/watch','/tune','/duel']);
   assert.ok(links[1].dataset.routeGroup.split(' ').includes('roster'));
   assert.equal(doc.querySelector('#account').dataset.state,'anon');
+});
+
+test('About leaves navigation to the shell and the wordmark goes home', () => {
+  const doc = documentFor(readFileSync(new URL('../history/index.html', import.meta.url), 'utf8'));
+  mountAbout(doc.querySelector('#app'), { setStatus() {} });
+  assert.equal(doc.querySelector('#topnav .logo').getAttribute('href'), '/');
+  assert.equal(doc.querySelector('#topnav .logo').dataset.nativeNav, 'true');
+  assert.deepEqual([...doc.querySelectorAll('#bottom a')].map(a => a.getAttribute('href')), ['/about']);
+  assert.equal(doc.querySelector('.about-page nav'), null);
+  assert.equal(doc.querySelectorAll('.about-page [aria-labelledby="fighter-training"] p').length, 2);
+  assert.deepEqual([...doc.querySelectorAll('.about-page h2')].map(h => h.textContent), ['Story', 'Fighter tuning', 'Inspirations']);
+  assert.match(doc.querySelector('[aria-labelledby="inspirations"]').textContent, /Foiled!.*Killer Queen.*SNES.*DSPy's GEPA/s);
+  const rulesCss = readFileSync(new URL('../styles/compositions/rules.css', import.meta.url), 'utf8');
+  assert.match(rulesCss, /\.about-page \.rules-about-copy p\s*\{\s*border-left: 0;\s*padding-left: 0;/);
+  assert.match(readFileSync(new URL('../styles/components/status.css', import.meta.url), 'utf8'), /#app:has\(\.about-page\) \+ #bottom\s*\{\s*display: none;/);
 });
 
 test('Watch gives the arena the shared shell and preserves controls in its closed dialog', () => {

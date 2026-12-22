@@ -10,6 +10,11 @@
   color: var(--ui-text-subtle);
 }
 
+/* About is already open; leave only the shared primary navigation. */
+#app:has(.about-page) + #bottom {
+  display: none;
+}
+
 .spacer {
   flex: 1;
 }

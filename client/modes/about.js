@@ -1,4 +1,4 @@
-// The arena's short lore page; gameplay instructions remain at /rules.
+// The arena's story, tuning method, and inspirations; gameplay instructions remain at /rules.
 import { escapeHtml } from '../ui/html.js';
 import { pageHeaderHtml } from '../ui/shell.js';
 
@@ -12,20 +12,19 @@ export function mount(root, { setStatus }) {
   setStatus('about');
   root.innerHTML = `<div class="page rules-page about-page">
     ${pageHeaderHtml({ title: 'About' })}
-    <section class="rules-about-copy" aria-label="Meta Duel lore">
+    <section class="rules-about-copy" aria-labelledby="story">
+      <h2 id="story">Story</h2>
       ${paragraphs.map(text => `<p>${escapeHtml(text)}</p>`).join('')}
     </section>
-    <nav aria-label="Related">
-      <a href="/duel">Play</a>
-      <a href="/watch">Watch</a>
-      <a href="/watch">Watch live</a>
-      <a href="/tune">Tune</a>
-      <a href="/roster">Roster</a>
-      <a href="/rules">Rules</a>
-      <a href="/archive">Archive</a>
-      <a href="https://simulatte.world/">Simulatte</a>
-      <a href="https://d4da.com">D4DA</a>
-    </nav>
+    <section class="rules-about-copy" aria-labelledby="fighter-training">
+      <h2 id="fighter-training">Fighter tuning</h2>
+      <p>Genetic algorithms evolve fighter policies through simulated matches, varying aggression, spacing, and commitment across opponents and arenas.</p>
+      <p>Pareto selection retains different strengths and trade-offs. Finalists fight head-to-head to shape a diverse roster. The policies remain fixed during play.</p>
+    </section>
+    <section class="rules-about-copy" aria-labelledby="inspirations">
+      <h2 id="inspirations">Inspirations</h2>
+      <p>Foiled!, Killer Queen, and SNES-era games inspire the design: depth through constraints. DSPy's GEPA is a related approach to evolution and Pareto selection, applied to prompts rather than fighter policies.</p>
+    </section>
   </div>`;
 }
 

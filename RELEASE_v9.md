@@ -80,13 +80,8 @@ Player-realistic Phase 4:
 - validation seeds: 3 initially, watchlist rechecked at 7
 - broad-transfer counters above 55% after 7-seed watchlist confirmation: 0
 
-Archive paths:
-
-- `pareto/exploits/v9-brain-v5/`
-- `pareto/exploits/v9-brain-v5-budget500/`
-- `pareto/exploits/v9-brain-v5-confirm/`
-- `/tmp/phantom-gate-v9.json`
-- `/tmp/meta-health-v9.json`
+The archived counter-strategies are not in this repository. `pareto/src/adversarial-attack.ts`
+writes new ones to `pareto/exploits/`, which Git ignores.
 
 ## Watchlist
 

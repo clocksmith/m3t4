@@ -61,3 +61,9 @@ client/mandate-2038/
 # from git history, so the files are rebuilt at deploy rather than committed.
 client/sitemap.xml
 client/llms.txt
+
+# design notes and counter-strategies kept out of the public repository
+/ARENA_DESIGN.md
+/BRAIN_TUNING.md
+/docs/archive/BRAIN_AUDIT_v1.md
+/pareto/exploits/

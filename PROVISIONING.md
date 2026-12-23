@@ -11,7 +11,7 @@ surfaces. Use your own project and credentials when deploying a fork.
 - GCP/Firebase project `m3ta-ai` with billing intentionally enabled for live
   Functions modes.
 - `gcloud`, `firebase`, and `npm` installed.
-- Local checkout at `/Users/xyz/deco/m3t4`.
+- A local checkout of this repository.
 
 ## Enable services
 

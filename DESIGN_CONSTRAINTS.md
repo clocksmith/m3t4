@@ -15,8 +15,8 @@ in the audit doc for the change.
 2. **Orthogonality.** No knob should silently improve more than one
    strategic axis. `foresight` pre-A.3 failed this — it improved
    prediction AND strike reach AND retreat timing AND safety checks
-   simultaneously. A fix that restores orthogonality per
-   `BRAIN_AUDIT_v1.md` is a valid structural change.
+   simultaneously. A fix that restores orthogonality is a
+   valid structural change.
 
 3. **Opportunity cost.** Every knob must have a clear downside or at
    least a clear scarcity. Either:

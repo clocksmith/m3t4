@@ -112,7 +112,7 @@ Firebase Functions predeploy uses the same dependency order.
 ## Deploy sequence
 
 ```bash
-cd /Users/xyz/deco/m3t4
+cd m3t4
 
 firebase deploy --only firestore:rules --project m3ta-ai
 firebase deploy --only functions --project m3ta-ai

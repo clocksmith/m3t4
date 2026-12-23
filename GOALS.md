@@ -13,10 +13,9 @@ Doppler executes model decisions; Reploid makes authorized peer execution and
 agent portability meaningful capabilities. Removing those integrations removes
 agent-controlled play and assistance, while human play remains usable.
 
-The root links Meta Duel at `/duel` and `/watch`, and the archive at
-`/archive/`. Meta Muzil remains at `/muzil/` and Mandate 2038 remains at
-`/mandate-2038/`, both via the archive. Writing is at `https://256.one`
-as a secondary author link. Gamma owns Mandate game source and rules.
+The root links Meta Duel at `/duel` and `/watch`. About is its only footer
+link and links to the archive at `/archive/`. Gamma owns Mandate game
+source and rules.
 
 ## Desired outcomes
 

@@ -8,9 +8,8 @@ Applies to the whole `m3t4` repo unless a nested `AGENTS.md` overrides it.
 ## Current Product Direction
 
 The home page is fighter-first: Play at `/duel` and Watch at `/watch`,
-with `/live` as the alternate spectator route. The archive at `/archive/`
-links Meta Muzil at `/muzil/` and Mandate 2038 at `/mandate-2038/`, and
-writing at `https://256.one` is a secondary author link.
+with `/live` as the alternate spectator route. About is the only homepage
+footer link. About links to the archive at `/archive/`.
 Gamma owns Mandate sources; `tools/sync-mandate.mjs` packages its public
 allowlist. `client/muzil/` owns the simulated phone and controllers;
 `client/history/index.html` preserves the old arena entry.

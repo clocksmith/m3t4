@@ -156,7 +156,7 @@ interface ComputeAssignmentDoc {
   assignedAt: number;
 }
 
-const CPU_LANES: KernelLane[] = [
+export const CPU_LANES: KernelLane[] = [
   lane(PRIME_SEARCH_KERNEL_ID, PRIME_SEARCH_KERNEL_HASH, "Prime search", "plasma", "cpu", "public integer ranges", primeParams, runPrimeSearch),
   lane(ASSET_TILE_AUDIT_KERNEL_ID, ASSET_TILE_AUDIT_KERNEL_HASH, "Asset tile audit", "asset", "cpu", "public sample RGBA tile", imageAssetParams, runAssetTileAuditReference),
   lane(IMAGE_TILE_INFER_KERNEL_ID, IMAGE_TILE_INFER_KERNEL_HASH, "Image tile inference", "ml", "cpu", "public sample RGBA tile", imageInferParams, runImageTileInferReference),
@@ -168,7 +168,7 @@ const CPU_LANES: KernelLane[] = [
   lane(DEVICE_WITNESS_DERIVED_BUFFER_KERNEL_ID, DEVICE_WITNESS_DERIVED_BUFFER_KERNEL_HASH, "Derived buffer witness", "device", "cpu", "synthetic public u32 buffer", derivedBufferParams, runDeviceWitnessDerivedBufferReference),
 ];
 
-const WEBGPU_LANES: KernelLane[] = [
+export const WEBGPU_LANES: KernelLane[] = [
   lane(TENSOR_TILE_KERNEL_ID, TENSOR_TILE_KERNEL_HASH, "Tensor tile", "plasma", "webgpu", "synthetic public u32 matrix tile", tensorParams, runTensorTileReference),
   lane(CONTACT_MAP_TILE_KERNEL_ID, CONTACT_MAP_TILE_KERNEL_HASH, "Protein contact map tile", "science", "webgpu", "public protein residue windows", contactParams, runContactMapTileReference),
   lane(MANDELBROT_TILE_KERNEL_ID, MANDELBROT_TILE_KERNEL_HASH, "Mandelbrot tile", "science", "webgpu", "public fixed-point tile bounds", mandelbrotParams, runMandelbrotTileReference),
@@ -238,7 +238,7 @@ export const computeClaim = onCall(
       const selected = selectLane(worker, auth.uid, assignmentCount, now);
       const params = selected.buildParams(now, auth.uid, assignmentCount);
       const expected = selected.run(params);
-      const expectedOutputHash = String(expected.outputHash);
+      const expectedOutputHash = expected.outputHash;
       const inputHash = hashObject({ kernelId: selected.kernelId, params });
       const doc: ComputeAssignmentDoc = {
         assignmentId,
@@ -478,25 +478,25 @@ export const computePublicSummary = onCall(
 
 function lane(
   kernelId: string,
-  kernelHash: unknown,
+  kernelHash: { value: string },
   title: string,
   family: string,
   runtime: "cpu" | "webgpu",
   inputBoundary: string,
   buildParams: KernelLane["buildParams"],
-  runRaw: (params: never) => unknown,
+  runRaw: (params: never) => { outputHash: { value: string } },
 ): KernelLane {
   return {
     kernelId,
-    kernelHash: String(kernelHash),
+    kernelHash: kernelHash.value,
     title,
     family,
     runtime,
     inputBoundary,
     buildParams,
     run: (params) => {
-      const result = runRaw(params as never) as Record<string, unknown>;
-      return { ...result, outputHash: String(result.outputHash ?? "") } as KernelResult;
+      const result = runRaw(params as never);
+      return { ...result, outputHash: result.outputHash.value };
     },
   };
 }
@@ -666,7 +666,8 @@ function hashObject(value: unknown): { algorithm: "sha256"; value: string } {
 }
 
 function hashInt(value: string): number {
-  return parseInt(sha256Hex(value).slice(0, 8), 16) >>> 0;
+  // Kernels accept seeds up to 2^31 - 1.
+  return parseInt(sha256Hex(value).slice(0, 8), 16) >>> 1;
 }
 
 function sha256Hex(value: string): string {

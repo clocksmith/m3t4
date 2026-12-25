@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { USER_KNOBS, uiToNative, validateUserSubmission, computedHallucinationForSpend, budgetSpent, type BrainConfig } from "@m3t4/sim";
-import { publicReceipt } from "./compute.js";
+import { CPU_LANES, WEBGPU_LANES, publicReceipt } from "./compute.js";
 import { submitStable } from "./submitStable.js";
 
 function configAt(ui: number): BrainConfig {
@@ -31,4 +31,14 @@ test("a config that misstates its hallucination penalty is refused", async () =>
 test("a receipt returned to a worker never holds the expected hash", () => {
   const stored = { receiptId: "r", decision: "rejected", outputHash: { value: "a" }, expectedOutputHash: { value: "b" }, serverNote: 1 };
   assert.deepEqual(publicReceipt(stored), { receiptId: "r", decision: "rejected", outputHash: { value: "a" } });
+});
+
+test("every kernel yields real hashes for any worker's inputs", () => {
+  for (const lane of [...CPU_LANES, ...WEBGPU_LANES]) {
+    assert.match(lane.kernelHash, /^[0-9a-f]{64}$/, lane.kernelId);
+    for (let worker = 0; worker < 8; worker++) {
+      const params = lane.buildParams(1_700_000_000_000, `worker-${worker}`, worker);
+      assert.match(lane.run(params).outputHash, /^[0-9a-f]{64}$/, lane.kernelId);
+    }
+  }
 });

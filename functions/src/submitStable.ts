@@ -1,11 +1,11 @@
 // submitStable: authenticated callable that lets a player submit their
-// brain config for a slot. Validates by compiling the brain, rate-limits
+// brain config for a slot. Checks the knob budget, compiles the brain, rate-limits
 // per uid, optionally enforces handle uniqueness, and writes to
 // stables/<userId>.
 
 import { onCall, HttpsError } from "firebase-functions/v2/https";
 import { logger } from "firebase-functions/v2";
-import { BEHAVIOR_VERSION, compileBrain, type BrainConfig } from "@m3t4/sim";
+import { BEHAVIOR_VERSION, compileBrain, validateUserSubmission, type BrainConfig } from "@m3t4/sim";
 import { FIGHTER_NAME_VERSION, generateFighterName, fighterNameSeed } from "../../client/lib/fighter-names.mjs";
 import { migrateFighterRoster } from "../../client/lib/fighter-roster.mjs";
 import { db, COLLECTIONS } from "./firestore.js";
@@ -51,8 +51,14 @@ export const submitStable = onCall(
       throw new HttpsError("invalid-argument", `slotIdx must be 0..${MAX_SLOTS - 1}`);
     }
     if (!data.config) throw new HttpsError("invalid-argument", "config required");
+    // The same budget and range check as the arena server. The accepted config is in native units.
+    const validation = validateUserSubmission(data.config);
+    const config = validation.config;
+    if (!config) {
+      throw new HttpsError("invalid-argument", `brain config invalid: ${validation.errors.join("; ")}`);
+    }
     try {
-      compileBrain(data.config);
+      compileBrain(config);
     } catch (e) {
       throw new HttpsError(
         "invalid-argument",
@@ -127,7 +133,7 @@ export const submitStable = onCall(
         slotIdx,
         slotId: prev?.slotId ?? `${auth.uid}-${slotIdx}`,
         name: requestedName || prev?.name || generateFighterName(fighterNameSeed(auth.uid, `${auth.uid}-${slotIdx}`)),
-        config: data.config,
+        config,
         elo: prev?.elo ?? 1500,
         peakElo: Math.max(prev?.peakElo ?? prev?.elo ?? 1500, prev?.elo ?? 1500),
         wins: prev?.wins ?? 0,

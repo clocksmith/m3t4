@@ -394,6 +394,17 @@ export const computeSubmitReceipt = onCall(
   },
 );
 
+// Everything a worker may see about its own receipt. The expected output hash stays on the server.
+const PUBLIC_RECEIPT_FIELDS = [
+  "receiptId", "workerId", "assignmentId", "taskId", "chunkId", "kernelId", "taskKind", "requiredRuntime",
+  "transport", "executionMode", "decision", "outputHash", "computeMs", "peerSubreceipt", "publicOutput",
+  "derived", "preview", "receivedAt", "expiresAt", "clientVersion",
+];
+
+export function publicReceipt(receipt: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(PUBLIC_RECEIPT_FIELDS.filter((field) => field in receipt).map((field) => [field, receipt[field]]));
+}
+
 export const computeMyReceipts = onCall(
   { region: REGION, memory: "256MiB", timeoutSeconds: 30 },
   async (req) => {
@@ -407,7 +418,8 @@ export const computeMyReceipts = onCall(
     const receipts = snap.docs
       .map((doc) => doc.data())
       .sort((a, b) => Number(b.receivedAt ?? 0) - Number(a.receivedAt ?? 0))
-      .slice(0, limit);
+      .slice(0, limit)
+      .map(publicReceipt);
     return { ok: true, scope: "account", accountUid: auth.uid, receipts };
   },
 );

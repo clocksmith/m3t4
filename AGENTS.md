@@ -37,8 +37,9 @@ broad mesh claims.
 
 Run the one that covers your change:
 
-- Tests: sim `npm -w sim test`, client `npm run test:client`, server
-  `npm -w server test`, plasma-lab `npm -w plasma-lab test`.
+- Tests: `npm test` runs sim, match-engine, pareto, server, functions, client and
+  Muzil. Run plasma-lab separately with `npm -w plasma-lab test`. One package:
+  `npm -w <package> test`.
 - Full app build: `npm run build`. Static content: `npm run check:content`.
   Client sim copy: `npm run check:client-sim`.
 - Spot checks: `node --check <file>`, `git diff --check`.
@@ -86,8 +87,9 @@ and `M3T4_SMOKE_GAME_ORIGIN`. `PLASMA_LAB_SMOKE_REPEAT=N` runs repeat soaks.
 ## Deployment
 
 - `PROVISIONING.md` is the deployment runbook.
-- Hosting predeploy runs content sync, the client-sim sync check, runtime
-  sync, and Mandate sync.
+- Hosting predeploy runs content sync, the client-sim sync check and Mandate
+  sync. It does not refresh the Reploid and Doppler copies in `client/vendor`;
+  run `npm run check:runtime` first, and `npm run sync:runtime` if they are stale.
 - With unrelated dirt, deploy from a clean temporary detached worktree so
   local files do not ship. For Hosting:
   1. create a temporary detached worktree at `HEAD` (`git worktree add --detach`)

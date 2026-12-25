@@ -70,7 +70,8 @@ export interface AttackConfig {
   seedCheap?: number;
   seedValidate?: number;
   stages?: Stage[];
-  baselineCommit?: string;
+  /** The frozen target being measured. Required: it is never assumed to be HEAD. */
+  baselineCommit: string;
   measurementCommit?: string;
   seedCounter?: BrainConfig;
 }
@@ -250,7 +251,7 @@ async function scoreCandidatesVsTarget(
 export async function attack(
   target: BrainConfig,
   hofPool: BrainConfig[],
-  config: AttackConfig = {},
+  config: Omit<AttackConfig, "baselineCommit"> = {},
 ): Promise<{ counter: BrainConfig; searchWr: number; evalsUsed: number }> {
   const evalBudget = config.evalBudget ?? 2000;
   const popSize = config.populationSize ?? 20;
@@ -361,14 +362,14 @@ export async function attackTarget(
   target: BrainConfig,
   roster: BrainConfig[],
   hofPool: BrainConfig[],
-  config: AttackConfig = {},
+  config: AttackConfig,
   seedCounterSignature?: TransferabilityEntry[],
 ): Promise<AttackResult> {
   const stages = config.stages ?? Object.values(STAGES);
   const workers = config.workers ?? os.cpus().length;
   const seedValidate = config.seedValidate ?? 5;
   const measurementCommit = config.measurementCommit ?? currentGitCommit();
-  const baselineCommit = config.baselineCommit ?? measurementCommit;
+  const { baselineCommit } = config;
 
   const searchResult = await attack(target, hofPool, config);
 
@@ -478,8 +479,13 @@ async function main(): Promise<void> {
     return out;
   })();
 
+  // DESIGN_CONSTRAINTS.md, constraint 10: every measurement names its frozen target.
+  const baselineCommit = args["baseline-commit"];
+  if (!baselineCommit || baselineCommit === "1") {
+    console.error("Refusing to start attack without --baseline-commit <hash> (the frozen target being measured).");
+    process.exit(2);
+  }
   const measurementCommit = currentGitCommit();
-  const baselineCommit = args["baseline-commit"] ?? measurementCommit;
   const allowDirty = args["allow-dirty"] === "1";
   const dirty = gitWorktreeDirty();
   if (dirty && !allowDirty) {

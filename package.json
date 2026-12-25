@@ -29,7 +29,7 @@
     "test:client": "node --test client/test/*.test.mjs",
     "test:ui": "node tools/browser-ui-smoke.mjs",
     "test:design": "node --test client/test/design-system.test.mjs client/test/ui.test.mjs client/test/leaderboard-ui.test.mjs",
-    "test": "npm -w sim test && npm -w match-engine test && npm -w pareto test && npm -w server test && npm -w functions test && npm run test:client && npm run test:muzil",
+    "test": "npm -w sim test && npm -w match-engine test && npm -w pareto test && npm -w server test && npm -w plasma-lab run build && npm -w functions test && npm run test:client && npm run test:muzil",
     "sync:runtime": "node tools/sync-muzil-runtime.mjs",
     "check:runtime": "node tools/sync-muzil-runtime.mjs --check",
     "dev": "node tools/dev-serve.mjs",

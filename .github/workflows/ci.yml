@@ -29,3 +29,6 @@ jobs:
       - run: npm ci
       # Every package except plasma-lab, whose own suite has one failing test.
       - run: npm test
+      # npm test has just built sim, which the second check compares with the browser copy.
+      - run: npm run check:content
+      - run: npm run check:client-sim

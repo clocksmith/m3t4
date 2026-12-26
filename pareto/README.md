@@ -115,7 +115,7 @@ Any attribute can be a DSL expression instead of a scalar. Examples:
 }
 ```
 
-See `arena/sim/src/dsl.ts` for the full whitelist.
+See `sim/src/dsl.ts` for the full whitelist.
 
 ## Performance
 

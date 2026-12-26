@@ -45,6 +45,9 @@ release; soft gates require a written rationale in the commit.
   (transferMean > 55%)**. Above 50% means a universal counter family
   exists.
 
+After `npm -w pareto run build`, `node pareto/dist/exploit-report.js --dir <archive> --gate`
+exits nonzero when one of these fails.
+
 ## Counter geometry (soft — require rationale if violated)
 
 - [ ] **Budget pressure on the worst discovered counter**: top3UiSum

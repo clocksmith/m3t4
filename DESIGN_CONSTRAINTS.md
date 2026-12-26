@@ -88,11 +88,11 @@ Constraint checks, in order of severity:
   if and only if a physics or behavior change landed.
 - **Meaningful**: attribute coverage across the roster doesn't
   collapse on any weak axis. Matchup-signature diversity doesn't
-  produce clone pairs (< 0.10 distance).
-- **Load-bearing**: no installed preset is uncountered internally.
-  No installed preset has internal WR > 75%. Cycles ≥ 40.
+  produce clone pairs.
+- **Load-bearing**: no installed preset is uncountered internally or
+  dominant, and the roster keeps its counter cycles.
 - **Structural**: running Phase 4 against the new roster does NOT
   surface a >70% worst-case counter that's also >55% transferable.
   A single transferable counter family is a structural regression.
 
-See `ROSTER_ACCEPTANCE.md` for the full roster-release checklist.
+`ROSTER_ACCEPTANCE.md` holds the limits and the full roster-release checklist.

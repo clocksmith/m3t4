@@ -17,6 +17,7 @@ import {
   type BrainConfig,
 } from "@m3t4/sim";
 import { runMatches, type MatchSpec } from "./parallel.js";
+import { ROSTER_LIMITS, internalFailures } from "./roster-limits.js";
 
 interface Args {
   seeds: number;
@@ -62,7 +63,7 @@ const ids = refs.map((r) => r.id);
 
 console.log(`\n# Phantom gate\n`);
 console.log(`- refs=${refs.length}; stages=${stages.length}; seeds=${args.seeds}; workers=${args.workers}`);
-console.log(`- thresholds: p95<=${pct(args.maxP95)}, max<=${pct(args.maxWr)}, counters>=${args.minCounters}, cycles>=${args.minCycles}\n`);
+console.log(`- thresholds: p95<${pct(args.maxP95)}, max<${pct(args.maxWr)}, counters>=${args.minCounters}, cycles>=${args.minCycles}\n`);
 
 const specs: MatchSpec[] = [];
 for (let i = 0; i < refs.length; i++) {
@@ -174,15 +175,9 @@ console.log(`cycles=${cycles.length}`);
 for (const [a, b, c] of cycles.slice(0, 10)) console.log(`  - ${a} -> ${b} -> ${c} -> ${a}`);
 console.log();
 
-const failures: string[] = [];
-if (p95 > args.maxP95) failures.push(`p95 ${pct(p95)} > ${pct(args.maxP95)}`);
-if (max.wr > args.maxWr) failures.push(`max ${max.id} ${pct(max.wr)} > ${pct(args.maxWr)}`);
-for (const row of counters) {
-  if (row.count < args.minCounters) failures.push(`${row.id} has only ${row.count} counters`);
-}
-if (cycles.length < args.minCycles) failures.push(`cycles ${cycles.length} < ${args.minCycles}`);
+const failures = internalFailures({ p95, max, counters, cycles: cycles.length }, args);
 if (candidateReport) {
-  if (candidateReport.winRate > args.maxWr) failures.push(`candidate ${candidateReport.id} WR ${pct(candidateReport.winRate)} > ${pct(args.maxWr)}`);
+  if (candidateReport.winRate >= args.maxWr) failures.push(`candidate ${candidateReport.id} WR ${pct(candidateReport.winRate)} is not below ${pct(args.maxWr)}`);
   if (candidateReport.counters.length < args.minCounters) failures.push(`candidate ${candidateReport.id} has only ${candidateReport.counters.length} counters`);
 }
 
@@ -250,10 +245,10 @@ function parseArgs(): Args {
   return {
     seeds: num("seeds", 5),
     workers: num("workers", os.cpus().length),
-    maxP95: num("max-p95", 0.8),
-    maxWr: num("max-wr", 0.85),
-    minCounters: num("min-counters", 1),
-    minCycles: num("min-cycles", 40),
+    maxP95: num("max-p95", ROSTER_LIMITS.p95Wr),
+    maxWr: num("max-wr", ROSTER_LIMITS.maxWr),
+    minCounters: num("min-counters", ROSTER_LIMITS.minCounters),
+    minCycles: num("min-cycles", ROSTER_LIMITS.minCycles),
     store: values.get("store") ?? path.resolve(repoRoot, "server/data/m3t4.json"),
     out: values.get("out") ?? "/tmp/phantom-gate.json",
     candidate: values.get("candidate"),

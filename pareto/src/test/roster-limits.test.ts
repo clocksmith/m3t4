@@ -53,17 +53,20 @@ test("each external gate fails past its limit", () => {
   const targets = ["a", "b"];
   assert.deepEqual(externalFailures([row("a"), row("b")], targets), []);
   assert.deepEqual(externalFailures([row("a", { transferabilityMean: 0.55 }), row("b", { transferabilityMean: 0.55 })], targets), []);
-  for (const [rows, message] of [
+  assert.deepEqual(externalFailures([row("a", { validatedWr: 0.75 }), row("b", { validatedWr: 0.55 })], targets), []);
+  for (const [rows, message, count = 1] of [
     [[], /^no attack result for a, b/],
     [[row("a")], /^no attack result for b/],
     [[row("a"), row("b"), row("c")], /^attack result for c, not in the roster/],
     [[row("a", { searchBudget: 500 }), row("b")], /^a was attacked with budget 500/],
+    [[row("a", { transferabilityMean: undefined }), row("b")], /^a has no transferability result/],
+    [[row("a", { validatedWr: NaN }), row("b", { validatedWr: NaN })], /^mean validatedWr NaN/, 2],
     [[row("a", { validatedWr: 0.66 }), row("b")], /^mean validatedWr/],
     [[row("a", { validatedWr: 0.76 }), row("b", { validatedWr: 0.5 })], /^max validatedWr/],
     [[row("a", { transferabilityMean: 0.56 }), row("b")], /^1 of 2 targets/],
   ] as const) {
     const failures = externalFailures([...rows], targets);
-    assert.equal(failures.length, 1, JSON.stringify(failures));
+    assert.equal(failures.length, count, JSON.stringify(failures));
     assert.match(failures[0], message);
   }
 });

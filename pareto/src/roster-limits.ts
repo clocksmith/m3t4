@@ -65,6 +65,7 @@ export function externalFailures(rows: AttackRow[], targets: readonly string[]):
     if (!(row.searchBudget >= ROSTER_LIMITS.attackBudget)) {
       failures.push(`${row.targetId} was attacked with budget ${row.searchBudget} < ${ROSTER_LIMITS.attackBudget}`);
     }
+    if (!Number.isFinite(row.transferabilityMean)) failures.push(`${row.targetId} has no transferability result`);
   }
   const mean = rows.reduce((sum, row) => sum + row.validatedWr, 0) / rows.length;
   const max = Math.max(...rows.map((row) => row.validatedWr));

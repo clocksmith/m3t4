@@ -24,6 +24,7 @@ import {
 } from "./budget-util.js";
 import { sampleCandidate, sampleInitialPopulation, type SampledCandidate, type SourceKind, type CandidateMeta } from "./simplex-sample.js";
 import { budgetTransfer, swapAxes } from "./budget-transfer.js";
+import { ROSTER_LIMITS } from "./roster-limits.js";
 
 function parseArgs(argv: string[]): Record<string, string> {
   const out: Record<string, string> = {};
@@ -388,11 +389,11 @@ const noCounters = countersOf.filter((c) => c === 0).length;
 const minCounters = Math.min(...countersOf);
 
 console.log(`\n## Summary\n`);
-console.log(`- Internal max WR: **${(internalMax * 100).toFixed(1)}%**  (target <75% for healthy spread)`);
+console.log(`- Internal max WR: **${(internalMax * 100).toFixed(1)}%**  (target <${(ROSTER_LIMITS.maxWr * 100).toFixed(0)}% for healthy spread)`);
 console.log(`- Internal p95 WR: **${(internalP95 * 100).toFixed(1)}%**`);
 console.log(`- Min counters: **${minCounters}**  (target ≥3)`);
 console.log(`- Members with zero counters: **${noCounters}**  (target 0)`);
-console.log(`- Cycles (A>B>C>A at 55%): **${cycles.length}**  (target ≥40)`);
+console.log(`- Cycles (A>B>C>A at 55%): **${cycles.length}**  (target ≥${ROSTER_LIMITS.minCycles})`);
 const maxExt = Math.max(...extRecs.map((r) => r.winRate));
 console.log(`- Max WR vs OLD named meta: **${(maxExt * 100).toFixed(1)}%**  (higher = new roster dominates old)`);
 

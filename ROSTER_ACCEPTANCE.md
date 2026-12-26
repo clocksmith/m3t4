@@ -38,12 +38,12 @@ release; soft gates require a written rationale in the commit.
 - [ ] Full Phase 4 attack run against the installed roster:
   `adversarial-attack --targets current --budget ≥ 10000 --baseline-commit <hash>`.
 - [ ] Report aggregate: **mean validatedWr across 16 targets ≤ 65%**.
-  Above 65% means a broadly-beatable roster.
-- [ ] Report aggregate: **max validatedWr ≤ 75%**. Above 75% means a
-  specific preset is cleanly defeated.
+  A higher mean is a broadly-beatable roster.
+- [ ] Report aggregate: **max validatedWr ≤ 75%**. A higher one
+  means a specific preset is cleanly defeated.
 - [ ] **Fewer than 50% of targets have transferable counters
-  (transferMean > 55%)**. Above 50% means a universal counter family
-  exists.
+  (transferMean > 55%)**. More than that means a universal counter
+  family exists.
 
 After `npm -w pareto run build`, `node pareto/dist/exploit-report.js --dir <archive> --gate`
 exits nonzero when one of these fails.

@@ -266,9 +266,23 @@ test("public worker registration strips self-reported cpu-reference", async (t) 
   assert.equal(profile?.allowedWorkloadTier, "observe-only");
 });
 
-test("public WebGPU worker registration seeds a bootstrap witness task", async (t) => {
+test("public WebGPU worker registration seeds no bootstrap witness task by default", async (t) => {
   const store = new ComputeLabStore({ acceptAssignments: true });
   const srv = await boot(store, baseConfig);
+  t.after(() => srv.close());
+
+  const worker = await req(srv.port, "POST", "/compute/workers/register", {
+    capability: webgpuCapability,
+    clientId: "webgpu-browser-a",
+  });
+  assert.equal(worker.status, 200);
+  assert.equal(worker.body.bootstrapWitnessTaskId, null);
+  assert.equal(store.exportSnapshot().tasks.length, 0);
+});
+
+test("public WebGPU worker registration seeds a bootstrap witness task when enabled", async (t) => {
+  const store = new ComputeLabStore({ acceptAssignments: true });
+  const srv = await boot(store, { ...baseConfig, bootstrapWitnessOnRegister: true });
   t.after(() => srv.close());
 
   const worker = await req(srv.port, "POST", "/compute/workers/register", {

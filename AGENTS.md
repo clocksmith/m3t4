@@ -37,9 +37,8 @@ broad mesh claims.
 
 Run the one that covers your change:
 
-- Tests: `npm test` runs sim, match-engine, pareto, server, functions, client and
-  Muzil. Run plasma-lab separately with `npm -w plasma-lab test`. One package:
-  `npm -w <package> test`.
+- Tests: `npm test` runs sim, match-engine, pareto, server, plasma-lab, functions,
+  client and Muzil. One package: `npm -w <package> test`.
 - Full app build: `npm run build`. Static content: `npm run check:content`.
   Client sim copy: `npm run check:client-sim`.
 - Spot checks: `node --check <file>`, `git diff --check`.

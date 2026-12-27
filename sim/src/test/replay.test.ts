@@ -313,6 +313,34 @@ test("verifyReplayIntegrityV1 recomputes action hash from bytes (tamper without 
   assert.throws(() => verifyReplayIntegrityV1(artifact), /actions\.hash mismatch vs bytes/);
 });
 
+test("verifyReplayIntegrityV1 compares every stored action and frame hash", () => {
+  const stage = STAGES.datacenter;
+  const result = simulate({
+    stage, brainA: STRATEGIES.blitz, brainB: STRATEGIES.shipper,
+    seed: 202, maxTicks: 60,
+  });
+  const make = () => createReplayArtifactV1({
+    matchId: "stored-hashes", mode: "test", stage, seed: 202, chars: DEFAULT_CHARS,
+    players: [
+      { kind: "brain", tier: "system", label: "blitz", config: STRATEGIES.blitz },
+      { kind: "brain", tier: "system", label: "shipper", config: STRATEGIES.shipper },
+    ],
+    actionLog: result.frameLog, result, frames: [{ tick: 0 }, { tick: 1 }],
+  });
+  assert.doesNotThrow(() => verifyReplayIntegrityV1(make()));
+
+  const refuses = (change: (a: ReturnType<typeof make>) => void, message: RegExp) => {
+    const artifact = make();
+    change(artifact);
+    assert.throws(() => verifyReplayIntegrityV1(artifact), message);
+  };
+  refuses((a) => { a.integrity.actionLogHash = "tampered"; }, /integrity\.actionLogHash !== actions\.hash/);
+  refuses((a) => { a.actions.sha256 = "tampered"; }, /actions\.sha256 mismatch vs bytes/);
+  refuses((a) => { a.integrity.actionLogSha256 = "tampered"; }, /integrity\.actionLogSha256 !== actions\.sha256/);
+  refuses((a) => { a.frames!.frames = [{ tick: 0 }]; }, /frameLogHash mismatch/);
+  refuses((a) => { a.integrity.frameLogHash = "tampered"; }, /integrity\.frameLogHash !== frames\.hash/);
+});
+
 test("verifyReplayIntegrityV1 is idempotent on a fresh artifact", () => {
   const stage = STAGES.datacenter;
   const result = simulate({

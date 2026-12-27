@@ -165,7 +165,7 @@ test("stableReplayJson rejects implicit binary views", () => {
   assert.throws(() => stableReplayJson(new Uint8Array([1, 2, 3])), /binary views/);
 });
 
-test("replay decode detects tampered stage, players, and action bytes", () => {
+test("replay decode detects tampered stage, players, action bytes, and characters", () => {
   const stage = STAGES.datacenter;
   const result = simulate({
     stage, brainA: STRATEGIES.blitz, brainB: STRATEGIES.shipper,
@@ -195,6 +195,11 @@ test("replay decode detects tampered stage, players, and action bytes", () => {
   raw[0] ^= 0x01;
   a3.actions.bytesBase64 = raw.toString("base64");
   assert.throws(() => replayArtifactToResultV1(a3), /actions\.hash mismatch|action hash mismatch/);
+
+  const a4 = make();
+  const [first, second] = a4.initial.chars;
+  a4.initial.chars = [{ ...first, name: "tampered" }, second];
+  assert.throws(() => replayArtifactToResultV1(a4), /charsHash mismatch/);
 });
 
 test("replayArtifactWarningsV1 flags missing sim binding", () => {

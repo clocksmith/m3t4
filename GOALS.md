@@ -17,6 +17,7 @@ The root links Meta Duel at `/duel` and `/watch`. About is its only footer
 link and links to the archive at `/archive/`. Gamma owns Mandate game
 source and rules.
 
+<!-- goals: generated from the private Mesh registry -->
 ## Desired outcomes
 
 1. A believable phone with working apps, persistent drafts, relevant interruptions,
@@ -28,6 +29,7 @@ source and rules.
 5. Contributors progressively acquire verified dependencies and join capacity;
    departure has bounded recovery and cannot duplicate a game action.
 6. Preserve the original arena at `/history` and its established routes.
+<!-- end goals -->
 
 ## Evidence and boundaries
 

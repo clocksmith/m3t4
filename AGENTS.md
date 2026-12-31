@@ -131,6 +131,4 @@ and `M3T4_SMOKE_GAME_ORIGIN`. `PLASMA_LAB_SMOKE_REPEAT=N` runs repeat soaks.
   files left alone.
 - Keep the next recommendation concrete and short.
 
-## Deco objectives
-
-Within Deco, edit goals in the private `ouroboros/deco/mesh/registry/goals/m3t4.json`. `GOALS.md` presents those goals for readers.
+Edit [project goals](README.md#project-goals) in `ouroboros/deco/mesh/registry/goals/m3t4.json`.

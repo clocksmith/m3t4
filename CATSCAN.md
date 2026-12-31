@@ -48,4 +48,4 @@ real phone notifications, and implying medical or Meta affiliation.
 ## Freedom
 
 Implement the new product while retaining the historical experience and evidence
-boundaries. Related: GOALS.md, INTENT.md, docs/meta-muzil.md.
+boundaries. Related: [Project goals](README.md#project-goals), INTENT.md, docs/meta-muzil.md.

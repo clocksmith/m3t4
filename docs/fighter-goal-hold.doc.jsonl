@@ -1,0 +1,74 @@
+{"type":"document","version":1,"sha256":"81b568f0d36005b9792f33f91ebc0591457c32426a630c5fc61b934bf1e7fbf3","eol":"\n"}
+{"type":"heading","level":1,"space":" ","title":"One-second objective hold and archived replay compatibility"}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Current gameplay"}
+{"type":"break"}
+{"type":"text","text":"Rules version 2 requires the living gold carrier's existing scoring anchor to"}
+{"type":"text","text":"stay strictly inside the existing 40-unit target radius for 120 consecutive"}
+{"type":"text","text":"active simulation steps (1 second at 120 Hz). The counter is integral, so tick"}
+{"type":"text","text":"119 cannot score and tick 120 does. Leaving the radius, death, transfer, or"}
+{"type":"text","text":"losing gold resets that attempt. Freeze and score pauses do not advance it."}
+{"type":"break"}
+{"type":"text","text":"The gold outer ring fills from the frame's authoritative `holdTicks` /"}
+{"type":"text","text":"`holdRequiredTicks`. It has no render-delta accumulation, wall-clock countdown,"}
+{"type":"text","text":"or frame-history interpolation. The existing purple objective-expiry ring stays"}
+{"type":"text","text":"separate. Replaying, seeking, pausing, or rendering a frame again cannot advance"}
+{"type":"text","text":"the hold ring. Goal pulse animation now uses simulation ticks too."}
+{"type":"break"}
+{"type":"text","text":"The ten-second goal expiry and round/match tie-break rules are unchanged. Expiry"}
+{"type":"text","text":"is still checked before hold completion on the same tick; scoring still precedes"}
+{"type":"text","text":"the round-timeout check. Hit freeze and pauses retain their existing timer behavior."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Explicit compatibility routing"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Rules 0: behavior v23, original stage geometry without the v24 vertical walls,"}
+{"type":"text","text":"  no stage-local horizontal wall collision, historical floating 0.12-second dwell."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Rules 1: behavior v24/v25, current wall geometry/collision and historical dwell."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Rules 2: new one-second integer hold; emitted by new artifacts and match docs."}
+{"type":"break"}
+{"type":"text","text":"Replay artifacts carry `sim.rulesVersion`; archived artifacts resolve their known"}
+{"type":"text","text":"constants hash or historical behavior version. Match-feed playback validates the"}
+{"type":"text","text":"full recorded outcome, refuses incomplete logs or unknown rule bindings, and uses"}
+{"type":"text","text":"the same historical stage for simulation and display. Stored full replay stages"}
+{"type":"text","text":"are not replaced. No historical action log is regenerated with today's brain."}
+{"type":"break"}
+{"type":"text","text":"The v23 stages are copied verbatim from source commit"}
+{"type":"text","text":"`cfd4d63993ba1cfc96e75ac5e0d2dab743ec6581`. Commit"}
+{"type":"text","text":"`c6d3326110b1f0c115cd6c7fb23054a93279e1fe` introduced exactly the six walls and"}
+{"type":"text","text":"horizontal collision path. The v24/v25 physical-frame reference was the shipped"}
+{"type":"text","text":"engine at `0edd630`, with behavior v25 and unchanged v24 physics."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Verification evidence"}
+{"type":"break"}
+{"type":"text","text":"On 2026-10-22, all 700 pre-existing archive documents were compared against their"}
+{"type":"field","key":"historical physics and recorded results","space":" ","value":"200 v23 and 500 v24, all on Datacenter."}
+{"type":"text","text":"Every winner, score, rounds, tick count, action-log hash, and per-tick physical"}
+{"type":"text","text":"frame matched. For v23 only, the comparison omitted `lastAttackStartTick` and"}
+{"type":"text","text":"`respawnT`, two additive render-pose fields introduced by the prior graphics"}
+{"type":"text","text":"release; every original frame field matched exactly. Before this change, all"}
+{"type":"text","text":"200 v23 documents diverged when replayed against today's walled stage."}
+{"type":"break"}
+{"type":"text","text":"`sim/src/test/fixtures/archive-frame-hashes.json` pins representative original"}
+{"type":"text","text":"full-frame SHA-256 values. `v25-replay.json` is an independent sealed v25 action"}
+{"type":"text","text":"log (Blitz vs Shipper, seed 13579, 7200-tick horizon) with its full-frame hash."}
+{"type":"text","text":"`legacy-replay-provenance.json` records source identities and the complete archive"}
+{"type":"text","text":"parity check. These fixtures must not be regenerated using the current rules."}
+{"type":"break"}
+{"type":"text","text":"Focused verification commands:"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"sh"}
+{"type":"code","text":"npm -w sim run build"}
+{"type":"code","text":"npm run sync:client-sim"}
+{"type":"code","text":"npm -w match-engine run build"}
+{"type":"code","text":"node --test sim/dist/test/goal-hold.test.js sim/dist/test/replay-rules.test.js \\"}
+{"type":"code","text":"  sim/dist/test/replay.test.js sim/dist/test/timeout-tiebreak.test.js \\"}
+{"type":"code","text":"  sim/dist/test/dwell.test.js sim/dist/test/respawn-timing.test.js \\"}
+{"type":"code","text":"  sim/dist/test/platform-wall.test.js client/test/goal-progress.test.mjs \\"}
+{"type":"code","text":"  client/test/match-feed-replay.test.mjs client/test/fighter-art.test.mjs"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"text","text":"Tests cover threshold boundaries, strict radius exit/reentry, killing transfer,"}
+{"type":"text","text":"death/drop/double KO, pause/freeze, objective expiry, round timeout ordering,"}
+{"type":"text","text":"legacy full-frame hashes, unknown/corrupt replay refusal, repeated replay, and"}
+{"type":"text","text":"render-only fraction/seek invariance. Browser ring playtesting belongs to the"}
+{"type":"text","text":"combined-release integration; this evidence is not a browser-layout claim."}

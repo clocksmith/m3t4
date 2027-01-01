@@ -1,0 +1,208 @@
+{"type":"document","version":1,"sha256":"b554d866f347507830e0a2ab1e6cfc4c21e0bbaf15bc2e7c080b7211154c934d","eol":"\n"}
+{"type":"heading","level":1,"space":" ","title":"Fighter behavior v26: fix the failed transition, not randomize the loop"}
+{"type":"break"}
+{"type":"text","text":"Behavior v26 changes only AI inputs. Physics, shared fighter stats and production"}
+{"type":"text","text":"stage geometry are unchanged by this patch. The concurrent scoring-rule change"}
+{"type":"field","key":"is evaluated separately","space":" ","value":"**every comparison below holds rules v2, including the"}
+{"type":"text","text":"one-second / 120-active-tick goal dwell, constant for both brains**."}
+{"type":"break"}
+{"type":"text","text":"The v25 source is public main `0edd63053384eb6fc96933bc8c9d934251fd5988`."}
+{"type":"text","text":"The baseline is the current rules-v2 runtime with its `brain.js` replaced by the"}
+{"type":"text","text":"untouched v25 build. The [evidence manifest](fighter-v26-evidence.json) records"}
+{"type":"text","text":"SHA-256 bindings proving that every other runtime JavaScript module is identical,"}
+{"type":"text","text":"all match identities/hashes, summary counts, and representative failure traces."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Reproduced causes and fixes"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"1.","space":" ","text":"**Goal fly-through / repeated dwell reset.** The old carrier stopped holding"}
+{"type":"text","text":"   jump as soon as its body entered the goal radius, often while its feet were"}
+{"type":"text","text":"   still below the supporting platform. The jump-cut made it fall out again,"}
+{"type":"text","text":"   frequently after about 0.38 seconds. The carrier now routes to a supported"}
+{"type":"text","text":"   scoring stance and finishes clearing the landing before holding still."}
+{"type":"item","indent":"","marker":"2.","space":" ","text":"**Wall-jump recoil oscillation.** A fighter cleared the wall vertically, then"}
+{"type":"text","text":"   immediately selected down toward a lower goal while its wall-jump recoil was"}
+{"type":"text","text":"   still carrying it away. It fell back onto the same wall face. The wall remains"}
+{"type":"text","text":"   part of the route during ascent until horizontal crossing can occur."}
+{"type":"item","indent":"","marker":"3.","space":" ","text":"**Midair target switching / failed landing.** Recomputing the next platform"}
+{"type":"text","text":"   every airborne frame made a bot abandon its intermediate landing for a higher"}
+{"type":"text","text":"   platform. A bounded waypoint survives the jump, expires after 180 ticks, and"}
+{"type":"text","text":"   clears on arrival, a materially moved target, death or reset. A descending"}
+{"type":"text","text":"   fighter does not select a fresh launch platform. Stopping-distance steering"}
+{"type":"text","text":"   and an inset landing aim reduce edge overshoot."}
+{"type":"item","indent":"","marker":"4.","space":" ","text":"**Trait mistaken for physical incapability.** Low lift previously removed"}
+{"type":"text","text":"   physically reachable tall stepping stones from the graph. Shared jump physics"}
+{"type":"text","text":"   now determines the vertical reach bound; style still affects route utility."}
+{"type":"item","indent":"","marker":"5.","space":" ","text":"**Clash/stun amnesia and passive bind.** A brief stun no longer erases a failed"}
+{"type":"text","text":"   plan or counts as progress. Repeated passive clashes get a committed facing"}
+{"type":"text","text":"   response through the recoil crossing, instead of turning back every frame"}
+{"type":"text","text":"   and pushing the two bodies inward again. Exact-overlap ties are deterministic."}
+{"type":"item","indent":"","marker":"6.","space":" ","text":"**Success mistaken for failure.** Observable opponent damage counts as"}
+{"type":"text","text":"   progress. Blocked displacement does not override recent actual progress."}
+{"type":"text","text":"   Recovery routes can jump a nearby live blocker rather than repeat a walk-in."}
+{"type":"break"}
+{"type":"text","text":"All decisions use the existing public Observation, shared constants, style and"}
+{"type":"text","text":"own bounded memory. There is no new RNG, opponent configuration access, hidden"}
+{"type":"text","text":"cooldown access or future simulation. Failed-plan history remains bounded to"}
+{"type":"text","text":"8 entries / 720 ticks. The facing commitment clears when the close stun/clash"}
+{"type":"text","text":"condition ends; navigation is at most one waypoint."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Exploratory matched self-play, without artificial horizon settlement"}
+{"type":"break"}
+{"type":"field","key":"Development","space":" ","value":"48 matches, all three production stages, eight existing preset"}
+{"type":"text","text":"pairs, seeds 7 and 43. Reserved-then-reused exploratory cohort: 72 matches,"}
+{"type":"text","text":"the same stages but eight new pairs"}
+{"type":"text","text":"and seeds 113, 7273 and 9827. Each match has a 28,800-tick (240-second) observation"}
+{"type":"text","text":"horizon. The originally reserved cohort was reused after focused regression tests caught"}
+{"type":"text","text":"lifecycle bugs. It is therefore **exploratory**, not untouched final validation."}
+{"type":"text","text":"The earlier per-match output filename was reused; those earlier per-match files"}
+{"type":"text","text":"are unavailable, while aggregate results remain in the run transcript and manifest."}
+{"type":"text","text":"The final validation below uses genuinely new seeds, pairs and a second new layout."}
+{"type":"break"}
+{"type":"columns","cells":[" Metric "," v25 dev "," v26 dev "," v25 reused exploratory "," v26 reused exploratory "]}
+{"type":"alignment","cells":[" --- "," ---: "," ---: "," ---: "," ---: "]}
+{"type":"row","cells":[" Natural completions "," 1/48 "," 48/48 "," 4/72 "," 72/72 "]}
+{"type":"row","cells":[" Mean duration, capped matches included "," 236.77 s "," 61.54 s "," 235.85 s "," 55.37 s "]}
+{"type":"row","cells":[" Round timeouts "," 3 "," 0 "," 6 "," 0 "]}
+{"type":"row","cells":[" Deliveries "," 51 "," 277 "," 85 "," 398 "]}
+{"type":"row","cells":[" Interrupted goal-hold attempts "," 4,952 "," 119 "," 7,125 "," 206 "]}
+{"type":"row","cells":[" Unproductive stuck live ticks "," 0.537% "," 0.533% "," 0.668% "," 0.725% "]}
+{"type":"row","cells":[" Repeated ineffective-input live ticks "," 0.0665% "," 0.0511% "," 0.0687% "," 0.0823% "]}
+{"type":"row","cells":[" Mean effective action kinds, out of 7 "," 6.90 "," 6.29 "," 6.81 "," 6.34 "]}
+{"type":"break"}
+{"type":"text","text":"Completion and reliable goal conversion improve strongly; **not every rate"}
+{"type":"text","text":"improves**. Reused-cohort unproductive stuck and repeated-input rates are slightly"}
+{"type":"text","text":"higher. Action-category coverage falls, rather than proving increased variety."}
+{"type":"text","text":"The old brain's many repeated failed jumps also count as effective jump starts."}
+{"type":"text","text":"Useful creativity means committing to a context-appropriate route that works,"}
+{"type":"text","text":"not maximizing the number of buttons pressed."}
+{"type":"break"}
+{"type":"text","text":"Raw stuck rate rises from 0.96% to 2.14% in the reused cohort, partly because successful"}
+{"type":"text","text":"one-second holds are intentionally stationary. The refined stuck metric excludes"}
+{"type":"text","text":"being inside the held goal radius and being stunned; both raw and refined counts"}
+{"type":"text","text":"are retained. The older progress-window metric also falls (86.48% to 82.70%):"}
+{"type":"text","text":"it counts any dwell increment, including repeatedly flying through a ring and"}
+{"type":"text","text":"resetting before scoring, so it must not be used alone as evidence of success."}
+{"type":"text","text":"Definitions otherwise remain those in the v25 diagnostic. These are not ranked"}
+{"type":"text","text":"balance, side-bias, human-opponent, exhaustive matchup or release-qualification"}
+{"type":"text","text":"claims."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Untouched post-freeze validation"}
+{"type":"break"}
+{"type":"text","text":"The final brain was frozen at source SHA-256"}
+{"type":"text","text":"`4b96db7368a43c6ec51d5ba3fe59c29c8e444baa22e5683e6966ac35dcfe9339`"}
+{"type":"text","text":"and runtime `brain.js` SHA-256"}
+{"type":"text","text":"`599e58adf279dea373bb6c047ed01ce9cea9933166136be1e4686371b0052410`."}
+{"type":"text","text":"It was then evaluated **once, without further AI changes**, on seeds"}
+{"type":"text","text":"104729/130363/155921 and eight new pairings, with uniquely named output files."}
+{"type":"text","text":"Both versions still use byte-identical non-brain rules-v2 runtime modules."}
+{"type":"break"}
+{"type":"columns","cells":[" Fresh 72-match cohort "," v25 "," v26 "]}
+{"type":"alignment","cells":[" --- "," ---: "," ---: "]}
+{"type":"row","cells":[" Natural completions "," 2/72 "," 72/72 "]}
+{"type":"row","cells":[" Completions without round timeout "," 1/72 "," 72/72 "]}
+{"type":"row","cells":[" Mean duration, capped matches included "," 239.39 s "," 56.34 s "]}
+{"type":"row","cells":[" Round timeouts "," 3 "," 0 "]}
+{"type":"row","cells":[" Deliveries "," 66 "," 392 "]}
+{"type":"row","cells":[" Interrupted goal-hold attempts "," 7,366 "," 206 "]}
+{"type":"row","cells":[" Unproductive stuck live ticks "," 0.481% "," 0.427% "]}
+{"type":"row","cells":[" Repeated ineffective-input live ticks "," 0.0400% "," 0.0328% "]}
+{"type":"row","cells":[" Mean effective action kinds, out of 7 "," 6.80 "," 6.18 "]}
+{"type":"break"}
+{"type":"text","text":"Completion, goal conversion and the two failure rates improve in this untouched"}
+{"type":"text","text":"sample. Action-category coverage still falls; it is not evidence of increased"}
+{"type":"text","text":"random variety or universal fighting strength. Source/fixture hashes, exact"}
+{"type":"text","text":"pairings, raw-output checksums and match-level counts are in the evidence manifest."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Exploratory controlled loop-class probes"}
+{"type":"break"}
+{"type":"text","text":"A dead opponent and a long-lived visible goal isolate route/landing/hold behavior"}
+{"type":"text","text":"without weakening the real movement or scoring engine. Starts are x=280/640/1000"}
+{"type":"text","text":"on the floor. The 30-second route horizon is not settled into a winner."}
+{"type":"break"}
+{"type":"text","text":"Development covers all nine production-stage goals and five presets (135 routes)."}
+{"type":"text","text":"The earlier reserved layout is asymmetric with staggered platform heights, uses seed 113,"}
+{"type":"text","text":"and the eleven presets excluded from the route-development cohort (99 routes)."}
+{"type":"text","text":"These earlier probes are also labeled exploratory after the final lifecycle fixes."}
+{"type":"text","text":"The layout is defined only in the diagnostic tool, not added to the game."}
+{"type":"break"}
+{"type":"columns","cells":[" Metric "," v25 dev "," v26 dev "," v25 unseen layout "," v26 unseen layout "]}
+{"type":"alignment","cells":[" --- "," ---: "," ---: "," ---: "," ---: "]}
+{"type":"row","cells":[" Scored routes "," 1/135 "," 135/135 "," 0/99 "," 99/99 "]}
+{"type":"row","cells":[" Mean route duration "," 29.79 s "," 2.97 s "," 30.00 s "," 2.77 s "]}
+{"type":"row","cells":[" Direction reversals "," 10,570 "," 287 "," 8,915 "," 220 "]}
+{"type":"row","cells":[" Jumps landing back within 48 px of launch "," 3,448 "," 6 "," 1,230 "," 0 "]}
+{"type":"row","cells":[" Dwell resets "," 2,887 "," 28 "," 1,111 "," 22 "]}
+{"type":"row","cells":[" 240-tick no-net-progress oscillation windows "," 820 "," 4 "," 752 "," 0 "]}
+{"type":"row","cells":[" Longest consecutive no-net-progress span "," 3,360 ticks "," 240 ticks "," 2,880 ticks "," 0 "]}
+{"type":"break"}
+{"type":"text","text":"An oscillation window requires less than 36 px net distance improvement and at"}
+{"type":"text","text":"least four direction reversals in 240 ticks. A returning jump is a diagnostic"}
+{"type":"text","text":"proxy, not proof that any individual jump was irrational. Attempts, durations,"}
+{"type":"text","text":"recurrences, endpoints and sampled causal traces are retained. Four development"}
+{"type":"text","text":"oscillation windows and six returning jumps remain; this is not a zero-loop"}
+{"type":"text","text":"claim. Returning-drop counters were zero in these fixtures, so this campaign does"}
+{"type":"text","text":"not establish a separate drop-loop fix. Persistent combat miss loops likewise"}
+{"type":"text","text":"remain an observed metric rather than a universally solved class."}
+{"type":"break"}
+{"type":"heading","level":3,"space":" ","title":"Second unseen layout after the final freeze"}
+{"type":"break"}
+{"type":"text","text":"The new `validation-terraces` layout uses different wall positions and platform"}
+{"type":"text","text":"heights, all sixteen presets, three starting positions and seed 104729: 144 routes."}
+{"type":"text","text":"It was run once on the frozen candidate, without tuning afterward."}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Scoring: v25 1/144; v26 144/144."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Mean route duration: 29.83 s versus 2.87 s."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Returning jumps: 3,226 versus 0; route-oscillation windows: 968 versus 0."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Dwell resets: 3,261 versus 62. These remaining fly-through resets are reported,"}
+{"type":"text","text":"  even though every route eventually settles and scores."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Longest consecutive no-net-progress span: 3,120 ticks versus 0 in completed"}
+{"type":"text","text":"  240-tick windows. This does not mean every individual movement advances the goal."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Verification and reproduction"}
+{"type":"break"}
+{"type":"text","text":"Focused tests cover support acquisition, every production goal, wall-arc"}
+{"type":"text","text":"continuity, committed airborne waypoints, real-physics clash separation, stun"}
+{"type":"text","text":"memory, observable success, reset boundaries, valid dwell and deterministic"}
+{"type":"text","text":"inputs. The final focused suite passes 51/51. Build and browser-sim sync/check"}
+{"type":"text","text":"pass. Six v25/v26 action logs, one per version and stage, replay through the same"}
+{"type":"text","text":"rules-v2 engine to identical fighter/goal/kill/tick state; duplicate same-seed"}
+{"type":"text","text":"runs also match. Archived scoring-rule compatibility belongs to the separately"}
+{"type":"text","text":"versioned replay change, not this AI-only compatibility claim."}
+{"type":"break"}
+{"type":"text","text":"Capture the v25 build before editing; then put only that baseline `brain.js` into"}
+{"type":"text","text":"a copy of the current rules-v2 `sim/dist` directory. Add a package.json containing"}
+{"type":"text","text":"`{\"type\":\"module\"}` above each copied dist directory. The manifest verifies that"}
+{"type":"text","text":"all non-brain runtime modules match."}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"sh"}
+{"type":"code","text":"npm -w sim run build"}
+{"type":"code","text":"node tools/measure-fighter-tactics.mjs --sim /tmp/v25-rules2/dist/index.js \\"}
+{"type":"code","text":"  --seeds 7,43 --output /tmp/v25-development.json"}
+{"type":"code","text":"node tools/measure-fighter-tactics.mjs --seeds 7,43 --output /tmp/v26-development.json"}
+{"type":"code","text":"node tools/measure-fighter-tactics.mjs --seeds 113,7273,9827 \\"}
+{"type":"code","text":"  --pairs standby:oracle,blitz:unicorn,shipper:regulatory,moonshot:intern,founder:acquirer,disruptor:pivot,troll:incumbent,operator:regulatory \\"}
+{"type":"code","text":"  --output /tmp/v26-heldout.json"}
+{"type":"code","text":"# Repeat this exploratory cohort with --sim /tmp/v25-rules2/dist/index.js for baseline."}
+{"type":"code","text":"node tools/measure-fighter-routes.mjs --output /tmp/v26-routes.json"}
+{"type":"code","text":"node tools/measure-fighter-routes.mjs --held-out --output /tmp/v26-routes-heldout.json"}
+{"type":"code","text":"node tools/measure-fighter-routes.mjs --validation --output /tmp/v26-validation-routes.json"}
+{"type":"code","text":"node tools/measure-fighter-tactics.mjs --seeds 104729,130363,155921 \\"}
+{"type":"code","text":"  --pairs standby:acquirer,blitz:regulatory,oracle:pivot,shipper:intern,incumbent:unicorn,moonshot:operator,founder:troll,disruptor:regulatory \\"}
+{"type":"code","text":"  --output /tmp/v26-validation-matches.json"}
+{"type":"code","text":"# Repeat all validation and route commands with --sim /tmp/v25-rules2/dist/index.js for baseline."}
+{"type":"code","text":"node --test sim/dist/test/navigation-v26.test.js \\"}
+{"type":"code","text":"  sim/dist/test/tactical-recovery.test.js sim/dist/test/brain-v3.test.js \\"}
+{"type":"code","text":"  sim/dist/test/platform-wall.test.js"}
+{"type":"code","text":"npm run sync:client-sim"}
+{"type":"code","text":"npm run check:client-sim"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"text","text":"Evidence output paths are exclusive-created and refuse existing files, including"}
+{"type":"text","text":"a final atomic `wx` check against concurrent writers. Use a fresh cycle/run path"}
+{"type":"text","text":"for every measurement. This post-freeze harness safety change does not change the"}
+{"type":"text","text":"frozen AI, fixture layouts or metrics. Final validation outputs were never reused."}
+{"type":"break"}
+{"type":"text","text":"The manifest separates the measured comparison bundles from the final integrated"}
+{"type":"text","text":"runtime. Historical archive routing integration subsequently changed `replay.js`"}
+{"type":"text","text":"and `stage.js`, not the frozen AI or physics. The integrated production client"}
+{"type":"text","text":"independently reproduces all 748 recorded outcomes; these are distinct checks."}

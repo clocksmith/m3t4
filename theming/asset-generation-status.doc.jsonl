@@ -1,0 +1,134 @@
+{"type":"document","version":1,"sha256":"21d6d0df5098d3789eb34e1cdedaa90cf73d16009ca094ec01d7a9d81e0df59b","eol":"\n"}
+{"type":"heading","level":1,"space":" ","title":"Asset Generation Status"}
+{"type":"break"}
+{"type":"text","text":"Tracks generated assets that are good enough to ship, need another pass, or are still missing."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Current Runtime Usage"}
+{"type":"break"}
+{"type":"text","text":"All three stage packs are present under `client/assets/` and loaded by the"}
+{"type":"text","text":"Canvas2D renderer."}
+{"type":"break"}
+{"type":"text","text":"Renderer usage:"}
+{"type":"break"}
+{"type":"columns","cells":[" Asset class "," Runtime use "]}
+{"type":"alignment","cells":["---","---"]}
+{"type":"row","cells":[" Stage `sky.png` "," Drawn once at full arena size, `1280x720`. "]}
+{"type":"row","cells":[" Stage `far_parallax.png`, `mid_parallax.png`, `near_parallax.png` "," Horizontally tiled over the full arena as atmospheric drift layers; built-in transparent pixels define the reveal. "]}
+{"type":"row","cells":[" Stage `platform.png` "," Tiled onto every platform. Solid floor uses the top `min(36px, platform height)`; one-way platforms use their full `14-16px` height. "]}
+{"type":"row","cells":[" Stage `platform_edge.png` "," Tiled over platform tops, up to `16px` high. "]}
+{"type":"row","cells":[" Stage `wall.png` "," Tiled inside solid floor bodies below the top edge and into the left/right arena boundary gutters. "]}
+{"type":"row","cells":[" Character `sprite.png` "," `64x64` cells rendered unscaled. Sim hitbox is `28x56`; visible body target is roughly `28x56` inside the cell. "]}
+{"type":"row","cells":[" Weapon `sheet.png` "," 2x2 grid of `48x48` cells, one sheet per character, rendered at about `0.96x` idle and `1.12x` active. "]}
+{"type":"row","cells":[" Objective payload "," Source `48x48`, rendered `34x34` in-world. "]}
+{"type":"row","cells":[" Objective target "," Source `96x96`, rendered `96x96`, anchored so the intake ring matches the sim goal point. "]}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Scale And Style Audit"}
+{"type":"break"}
+{"type":"text","text":"Missing-file checks are not enough anymore. The current art pass should also"}
+{"type":"text","text":"audit:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Character/background proportion on all three stages. Current sprites should"}
+{"type":"text","text":"  read as unscaled `64x64` cells with a roughly `28x56` body."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Whether `28x56` is the right default hitbox/body target before any full"}
+{"type":"text","text":"  character regen."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Whether stage parallax layers are too detailed compared with 64px character"}
+{"type":"text","text":"  sheets."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Whether platform textures read as traversable surfaces at gameplay scale."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Whether future prompts should move from strict early-SNES toward late-SNES /"}
+{"type":"text","text":"  arcade side-scroller polish while keeping sprite-sheet constraints and a"}
+{"type":"text","text":"  16-bit feel."}
+{"type":"break"}
+{"type":"text","text":"Regeneration priority should be based on screenshots from real gameplay"}
+{"type":"text","text":"framing, not only isolated prompt outputs."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Runtime Scale Contract"}
+{"type":"break"}
+{"type":"text","text":"Stage prompts now receive a shared scale contract from"}
+{"type":"text","text":"`theming/visual-theme.v1.json`: arena `1280x720`, fighters rendered from"}
+{"type":"text","text":"unscaled `64x64` cells, readable body and hitbox about `28x56`. Stage props,"}
+{"type":"text","text":"platforms, doors, monitors, furniture, racks, rails, wall panels, podiums,"}
+{"type":"text","text":"crowd elements, and debris should be proportioned so a `56px`-tall fighter"}
+{"type":"text","text":"reads human-sized in the scene."}
+{"type":"break"}
+{"type":"text","text":"Each stage asset also receives a depth contract:"}
+{"type":"break"}
+{"type":"columns","cells":[" Stage asset "," Depth role "]}
+{"type":"alignment","cells":["---","---"]}
+{"type":"row","cells":[" `sky.png` "," Deepest atmosphere/architecture; no close gameplay-scale props. "]}
+{"type":"row","cells":[" `far_parallax.png` "," Distant, lower-contrast background cues. "]}
+{"type":"row","cells":[" `mid_parallax.png` "," Background props behind platforms and fighters. "]}
+{"type":"row","cells":[" `near_parallax.png` "," Nearest backdrop dressing, still behind the combat plane. "]}
+{"type":"row","cells":[" `platform.png` / `platform_edge.png` "," Actual walkable gameplay surface at fighter scale. "]}
+{"type":"row","cells":[" `wall.png` "," Solid floor/body fill and side-boundary gutter texture, close to gameplay but not a prop layer. "]}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Weapon Placement Audit"}
+{"type":"break"}
+{"type":"text","text":"Current character sheets do not contain skeleton weapon guides or drawn"}
+{"type":"field","key":"weapons. That is intentional","space":" ","value":"weapons render as a separate layer. Current"}
+{"type":"text","text":"placement is still approximate, though: the renderer computes one generic hand"}
+{"type":"text","text":"point from fighter position, facing, `bodyW`, and `bodyH`, then rotates the"}
+{"type":"text","text":"weapon sprite toward the sim sword tip. There is no per-weapon vertical offset"}
+{"type":"text","text":"hack; generated weapons should be centered around their declared grip point."}
+{"type":"break"}
+{"type":"text","text":"Better next pass:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Keep character sheets empty-hand."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Add per-animation/per-frame hand-anchor metadata, not visible skeleton pixels."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Drive the weapon layer from those anchors so idle, run, carry, dive, and swing"}
+{"type":"text","text":"  frames attach to the actual hand pose."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Add a debug overlay that draws hand anchor, weapon base, and weapon tip over"}
+{"type":"text","text":"  gameplay screenshots before regenerating weapon art."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Generation Source Scale"}
+{"type":"break"}
+{"type":"text","text":"The prompt SSOT now requires every raw generation target to be an exact"}
+{"type":"text","text":"`1x`, `2x`, or `3x` multiple of the promoted runtime PNG. `tools/build-prompts.mjs`"}
+{"type":"text","text":"fails if a prompt would use a fractional ratio or a larger downscale."}
+{"type":"break"}
+{"type":"text","text":"Current rule of thumb:"}
+{"type":"break"}
+{"type":"columns","cells":[" Asset class "," Source scale "]}
+{"type":"alignment","cells":["---","---:"]}
+{"type":"row","cells":[" Full stage skies and parallax strips "," `1x` "]}
+{"type":"row","cells":[" Stage preview thumbs "," `2x` "]}
+{"type":"row","cells":[" Packed character sheets "," `3x` "]}
+{"type":"row","cells":[" Combined portrait/full-body sheets "," `3x` "]}
+{"type":"row","cells":[" Stage tiles, objective sprites, weapon sheets, locked-slot UI "," `3x` "]}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Demo Day Afterparty"}
+{"type":"break"}
+{"type":"field","key":"Source folder","space":" ","value":"`~/Downloads/demoday`"}
+{"type":"break"}
+{"type":"columns","cells":[" Prompt "," Asset "," Source "," Status "," Notes "]}
+{"type":"alignment","cells":["---:","---","---","---","---"]}
+{"type":"row","cells":[" 018 "," `assets/stages/demoday/demo_day_afterparty/ui/preview_thumb.png` "," `18.png` "," good "," Preview/full scene. "]}
+{"type":"row","cells":[" 019 "," `assets/stages/demoday/demo_day_afterparty/layers/sky.png` "," `19.png` "," good "," Sky/backdrop. Not swapped with 018. "]}
+{"type":"row","cells":[" 020 "," `assets/stages/demoday/demo_day_afterparty/layers/far_parallax.png` "," `20.png` "," good "," Far scaffolding/depth layer. "]}
+{"type":"row","cells":[" 021 "," `assets/stages/demoday/demo_day_afterparty/layers/mid_parallax.png` "," `21.png` "," good "," Mid banners/glitch strip layer. "]}
+{"type":"row","cells":[" 022 "," `assets/stages/demoday/demo_day_afterparty/layers/near_parallax.png` "," `22.png` "," good "," Near rigging/podium layer. "]}
+{"type":"row","cells":[" 023 "," `assets/stages/demoday/demo_day_afterparty/textures/platform.png` "," `new_23.png` "," watch "," Better than `23_old.png`; use in-game, regenerate only if it reads too wall-like. "]}
+{"type":"row","cells":[" 024 "," `assets/stages/demoday/demo_day_afterparty/textures/platform_edge.png` "," `24.png` "," watch "," Source aspect was not 16:1, but center-cropped into a usable thin edge strip. "]}
+{"type":"row","cells":[" 025 "," `assets/stages/demoday/demo_day_afterparty/textures/wall.png` "," `25.png` "," good "," Wall tile. "]}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Boardroom Fiduciary Basement"}
+{"type":"break"}
+{"type":"columns","cells":[" Prompt "," Asset "," Status "," Notes "]}
+{"type":"alignment","cells":["---:","---","---","---"]}
+{"type":"row","cells":[" 009 "," `assets/stages/boardroom/fiduciary_basement/ui/preview_thumb.png` "," good "," Existing import is usable. "]}
+{"type":"row","cells":[" 010 "," `assets/stages/boardroom/fiduciary_basement/layers/sky.png` "," good "," Existing import is usable. "]}
+{"type":"row","cells":[" 011 "," `assets/stages/boardroom/fiduciary_basement/layers/far_parallax.png` "," good "," Existing import is usable. "]}
+{"type":"row","cells":[" 012 "," `assets/stages/boardroom/fiduciary_basement/layers/mid_parallax.png` "," regenerate "," Prompt was tightened after oversized/medieval prop issues. "]}
+{"type":"row","cells":[" 013 "," `assets/stages/boardroom/fiduciary_basement/layers/near_parallax.png` "," regenerate "," Old prompt produced giant/medieval objects; regenerate from latest prompt folder. "]}
+{"type":"row","cells":[" 014 "," `assets/stages/boardroom/fiduciary_basement/textures/platform.png` "," watch "," Usable, but re-check after 012/013 are replaced. "]}
+{"type":"row","cells":[" 015 "," `assets/stages/boardroom/fiduciary_basement/textures/platform_edge.png` "," watch "," Usable, but re-check after 012/013 are replaced. "]}
+{"type":"row","cells":[" 016 "," `assets/stages/boardroom/fiduciary_basement/textures/wall.png` "," good "," Existing import is usable. "]}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Character Watchlist"}
+{"type":"break"}
+{"type":"columns","cells":[" Asset "," Status "," Notes "]}
+{"type":"alignment","cells":["---","---","---"]}
+{"type":"row","cells":[" `assets/chars/sama/monastic_infra/sprite.png` "," audit scale "," Check against all three rendered stage packs; may need higher-detail late-16-bit/arcade regen or a runtime scale adjustment. "]}
+{"type":"row","cells":[" `assets/chars/darrius/legal_department_midnight/sprite.png` "," audit scale "," Check against all three rendered stage packs; hair/glasses should remain readable after any scale/style pass. "]}
+{"type":"row","cells":[" `assets/chars/demis/chalk_and_static/sprite.png` "," regenerate "," Promoted into the full playable prompt batch; generate packed sheets before enabling the body in roster selection. "]}
+{"type":"row","cells":[" `assets/chars/mark/wellness_berserker/sprite.png` "," regenerate "," Promoted into the full playable prompt batch; generate packed sheets before enabling the body in roster selection. "]}
+{"type":"row","cells":[" `assets/chars/darrius/legal_department_midnight/packed/pack-01.png` "," regenerate later "," Current body can ship, but the latest prompt copy should produce cleaner wall/dive/swing containment. "]}

@@ -1,0 +1,99 @@
+{"type":"document","version":1,"sha256":"4c3863006ed7a7e9631e40e8669627fe7809b720f8def02a7cf1a948ca4ad4ec","eol":"\n"}
+{"type":"heading","level":1,"space":" ","title":"Design constraints — trait & brain changes"}
+{"type":"break"}
+{"type":"text","text":"Rules every edit to the trait system (`sim/src/budget.ts`) or the"}
+{"type":"text","text":"trait-to-policy mapping (`sim/src/brain.ts`) must satisfy. Breaking one"}
+{"type":"text","text":"of these isn't forbidden, but it requires an explicit written rationale"}
+{"type":"text","text":"in the audit doc for the change."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Trait-level constraints"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"1.","space":" ","text":"**Legibility.** Each knob has a one-sentence strategic meaning a"}
+{"type":"text","text":"   player can read and reason about: \"burnRate = how aggressively I"}
+{"type":"text","text":"   strike,\" \"moat = preferred distance,\" etc. Renaming a knob requires"}
+{"type":"text","text":"   updating the builder UI copy."}
+{"type":"break"}
+{"type":"item","indent":"","marker":"2.","space":" ","text":"**Orthogonality.** No knob should silently improve more than one"}
+{"type":"text","text":"   strategic axis. `foresight` pre-A.3 failed this — it improved"}
+{"type":"text","text":"   prediction AND strike reach AND retreat timing AND safety checks"}
+{"type":"text","text":"   simultaneously. A fix that restores orthogonality is a"}
+{"type":"text","text":"   valid structural change."}
+{"type":"break"}
+{"type":"item","indent":"","marker":"3.","space":" ","text":"**Opportunity cost.** Every knob must have a clear downside or at"}
+{"type":"text","text":"   least a clear scarcity. Either:"}
+{"type":"item","indent":"   ","marker":"-","space":" ","text":"raising it costs budget points that can't go elsewhere (budget"}
+{"type":"text","text":"     scarcity — always true by the 360-point cap), AND"}
+{"type":"item","indent":"   ","marker":"-","space":" ","text":"raising it should trade off against some other strategic"}
+{"type":"text","text":"     capability (semantic scarcity: high foresight → hesitation, high"}
+{"type":"text","text":"     burnRate → exposed recovery windows, etc.)."}
+{"type":"break"}
+{"type":"text","text":"   A knob whose only cost is budget points is a knob that rewards"}
+{"type":"text","text":"   search. A knob with semantic trade-offs rewards understanding."}
+{"type":"break"}
+{"type":"item","indent":"","marker":"4.","space":" ","text":"**Budget scarcity preserved.** The 360-point cap and hallucination"}
+{"type":"text","text":"   penalty stay as the outer contract. Overbudget configs are invalid"}
+{"type":"text","text":"   for ranked play. Report strict-legal WR separately from UI-rounded"}
+{"type":"text","text":"   WR when they disagree."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Brain-mapping constraints"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"5.","space":" ","text":"**No symptom patches.** If an exploit family is identified, the fix"}
+{"type":"text","text":"   should be a structural tradeoff in the mapping, not `if (config"}
+{"type":"text","text":"   looks like g24) lose`. Symptom patches just move the exploit."}
+{"type":"break"}
+{"type":"item","indent":"","marker":"6.","space":" ","text":"**One intervention per cycle.** A change that plausibly affects"}
+{"type":"text","text":"   measurement must land alone. Do not combine trait/brain edits with"}
+{"type":"text","text":"   roster/selection changes in the same commit. Each cycle: change →"}
+{"type":"text","text":"   rebuild → rerun from scratch → measure → decide."}
+{"type":"break"}
+{"type":"item","indent":"","marker":"7.","space":" ","text":"**Bump `BEHAVIOR_VERSION` for any mapping change.** Non-physics"}
+{"type":"text","text":"   edits to `brain.ts` that could produce different outcomes under"}
+{"type":"text","text":"   identical input must bump the integer. `REPLAY_CONSTANTS_HASH`"}
+{"type":"text","text":"   picks up the bump automatically. A short `// vN:` comment in the"}
+{"type":"text","text":"   bump block records what changed and why."}
+{"type":"break"}
+{"type":"item","indent":"","marker":"8.","space":" ","text":"**Archive old HOF is invalid after a brain edit.** Never reuse"}
+{"type":"text","text":"   roster selections from before the bump as though the landscape"}
+{"type":"text","text":"   hadn't moved. Always re-evolve from scratch."}
+{"type":"break"}
+{"type":"item","indent":"","marker":"9.","space":" ","text":"**Physics vs policy split.** Constants in `sim/src/constants.ts`"}
+{"type":"text","text":"   (speed, gravity, reach, timers) are physics; flow through"}
+{"type":"text","text":"   `REPLAY_CONSTANTS_HASH` directly. Policy logic in `brain.ts`"}
+{"type":"text","text":"   (thresholds, branches, heuristics) is behavior; bump"}
+{"type":"text","text":"   `BEHAVIOR_VERSION`. Don't mix them in one commit."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Provenance constraints"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"10.","space":" ","text":"**Every measurement record stamps its baseline.** Attacker runs"}
+{"type":"text","text":"    require `--baseline-commit <hash>` (resolved once at process"}
+{"type":"text","text":"    start, never per-target). `AttackResult` records both"}
+{"type":"text","text":"    `baselineCommit` (the frozen target) and `measurementCommit`"}
+{"type":"text","text":"    (actual HEAD when stamped — may differ on long runs)."}
+{"type":"break"}
+{"type":"item","indent":"","marker":"11.","space":" ","text":"**Dirty worktrees fail fast.** Measurement runs against uncommitted"}
+{"type":"text","text":"    code are only allowed with explicit `--allow-dirty` and are not"}
+{"type":"text","text":"    valid as release evidence."}
+{"type":"break"}
+{"type":"item","indent":"","marker":"12.","space":" ","text":"**Mixed-baseline archives fail the reporter.** An archive"}
+{"type":"text","text":"    containing records with different baseline commits means something"}
+{"type":"text","text":"    changed mid-measurement. The reporter rejects by default;"}
+{"type":"text","text":"    `--allow-mixed-baseline` exists only for forensic inspection of"}
+{"type":"text","text":"    historical archives."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Acceptance: what must hold after a change lands"}
+{"type":"break"}
+{"type":"text","text":"Constraint checks, in order of severity:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"**Hard fail**: `npm test` passes. `npm run build` passes. Ranked"}
+{"type":"text","text":"  replay tests continue to pass. `REPLAY_CONSTANTS_HASH` has bumped"}
+{"type":"text","text":"  if and only if a physics or behavior change landed."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"**Meaningful**: attribute coverage across the roster doesn't"}
+{"type":"text","text":"  collapse on any weak axis. Matchup-signature diversity doesn't"}
+{"type":"text","text":"  produce clone pairs."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"**Load-bearing**: no installed preset is uncountered internally or"}
+{"type":"text","text":"  dominant, and the roster keeps its counter cycles."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"**Structural**: running Phase 4 against the new roster does NOT"}
+{"type":"text","text":"  surface a >70% worst-case counter that's also >55% transferable."}
+{"type":"text","text":"  A single transferable counter family is a structural regression."}
+{"type":"break"}
+{"type":"text","text":"`ROSTER_ACCEPTANCE.md` holds the limits and the full roster-release checklist."}

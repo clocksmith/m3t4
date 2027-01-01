@@ -1,0 +1,38 @@
+{"type":"document","version":1,"sha256":"4be910a5970bfc15c11ca17066eccea0f411c2704739967a3a6c01ea27cf2d79","eol":"\n"}
+{"type":"heading","level":1,"space":" ","title":"Third-party licenses"}
+{"type":"break"}
+{"type":"text","text":"The root MIT license covers M3T4's original repository contents. Dependencies"}
+{"type":"text","text":"retain their own licenses. `package-lock.json` records the resolved versions;"}
+{"type":"text","text":"each dependency's distributed license text remains authoritative."}
+{"type":"break"}
+{"type":"text","text":"The optional legacy server proof verifier in `server/src/zk.ts` imports"}
+{"type":"text","text":"`snarkjs`. The current dependency tree includes these GPL-3.0 packages:"}
+{"type":"break"}
+{"type":"columns","cells":[" Package "," Locked version "]}
+{"type":"alignment","cells":[" --- "," --- "]}
+{"type":"row","cells":[" `snarkjs` "," 0.7.6 "]}
+{"type":"row","cells":[" `@iden3/bigarray` "," 0.0.2 "]}
+{"type":"row","cells":[" `@iden3/binfileutils` "," 0.0.12 "]}
+{"type":"row","cells":[" `fastfile` "," 0.0.20 "]}
+{"type":"row","cells":[" `ffjavascript` "," 0.3.1 and 0.3.0 "]}
+{"type":"row","cells":[" `r1csfile` "," 0.0.48 "]}
+{"type":"row","cells":[" `wasmbuilder` "," 0.0.16 "]}
+{"type":"row","cells":[" `wasmcurves` "," 0.2.2 "]}
+{"type":"break"}
+{"type":"text","text":"These packages are not relicensed to MIT. The repository's MIT notice does"}
+{"type":"text","text":"not replace the terms for distributing dependencies or combined builds."}
+{"type":"text","text":"The upstream [snarkjs license](https://github.com/iden3/snarkjs/blob/master/COPYING)"}
+{"type":"text","text":"and installed package license files supply the corresponding notices."}
+{"type":"break"}
+{"type":"text","text":"Other locked dependencies declare MIT, Apache-2.0, ISC, BSD, or 0BSD licenses;"}
+{"type":"text","text":"`node-forge` declares a BSD-3-Clause or GPL-2.0 choice. Retain the applicable"}
+{"type":"text","text":"notices when distributing those packages."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Meta Muzil browser dependencies"}
+{"type":"break"}
+{"type":"text","text":"`client/muzil/assets/Manrope.ttf` is distributed under the SIL Open Font"}
+{"type":"text","text":"License; see the adjacent `OFL.txt`."}
+{"type":"break"}
+{"type":"text","text":"`npm run sync:runtime` copies local Reploid and Doppler source with each"}
+{"type":"text","text":"library's LICENSE. Model weights are not included; opt-in acquisition remains"}
+{"type":"text","text":"subject to the selected model's terms."}

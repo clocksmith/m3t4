@@ -1,0 +1,173 @@
+{"type":"document","version":1,"sha256":"b86b6384ef398f614159c4a14f234f34b330beba7acdb8e6aaa3d1faf4659fcd","eol":"\n"}
+{"type":"heading","level":1,"space":" ","title":"v9 Custom-Bot Beta Release Certificate"}
+{"type":"break"}
+{"type":"field","key":"Date","space":" ","value":"2026-04-20"}
+{"type":"break"}
+{"type":"field","key":"Baseline commit","space":" ","value":"`d70c93b`"}
+{"type":"break"}
+{"type":"text","text":"Ruleset:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`BEHAVIOR_VERSION = 7` (was 5 at initial v9 ship; bumped through v5.1 + v5.2)"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`REPLAY_CONSTANTS_HASH = f82ff36f` (update on next rebuild)"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"v9 roster installed in `sim/src/strategies.ts`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Ranked authority model: server-run configs, `ranked-server` trust label"}
+{"type":"break"}
+{"type":"heading","level":3,"space":" ","title":"Behavior bump log since initial v9 ship"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"**v5.1 (BEHAVIOR_VERSION 6):** aerial-clique fix — OFFENSE commit-timeout"}
+{"type":"text","text":"  under clash/passive-foil/close-range contexts with per-fighter asymOffset"}
+{"type":"text","text":"  to break mirror-match sync."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"**v5.2 (BEHAVIOR_VERSION 7):** escape/zone max-duration caps"}
+{"type":"text","text":"  (`ESCAPE_MAX_TICKS_PER_ROUND = 540`, `ZONE_MAX_TICKS_PER_ROUND = 720`)"}
+{"type":"item","indent":"  ","marker":"+","space":" ","text":"progress-stalled close-override for 0-score stagnation. Cleared all"}
+{"type":"text","text":"  8 residual pair-stage stalemates; 300-seed matrix shows 0/768 100%-draw"}
+{"type":"text","text":"  pair-stages (down from 8/768)."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"**v8 (in flight):** lift / parry / chase / routeDiscipline knobs — pre-"}
+{"type":"text","text":"  registered gate cleared via `trace-nav.ts`; poise failed the slope test"}
+{"type":"text","text":"  and is held."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Ship Decision"}
+{"type":"break"}
+{"type":"text","text":"v9 clears the shape-aware universal-dominance bar for custom-bot beta."}
+{"type":"text","text":"The release claim is not \"perfectly solved meta\"; it is narrower:"}
+{"type":"text","text":"no discovered config wins consistently against all 16 presets without"}
+{"type":"text","text":"meaningful losing matchups."}
+{"type":"break"}
+{"type":"text","text":"The near-threshold low-budget watchlist results were sampling noise."}
+{"type":"text","text":"At 7 validation seeds, all three watchlist targets dropped under the"}
+{"type":"text","text":"55% broad-transfer gate:"}
+{"type":"break"}
+{"type":"columns","cells":[" target "," full budget 10k, 5 seeds "," low budget 500, 3 seeds "," low budget 500, 7 seeds "]}
+{"type":"alignment","cells":["---","---:","---:","---:"]}
+{"type":"row","cells":[" unicorn "," narrow "," 70.0% "," 40.6% "]}
+{"type":"row","cells":[" disruptor "," 63.6% "," 59.4% "," 38.7% "]}
+{"type":"row","cells":[" shipper "," 64.6% "," 24.4% "," 37.4% "]}
+{"type":"break"}
+{"type":"field","key":"Release verdict","space":" ","value":"ship beta, with watchlist telemetry and willingness to"}
+{"type":"text","text":"tune match length after real traffic."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Evidence"}
+{"type":"break"}
+{"type":"text","text":"Phantom gate:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"PASS"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"mean: 50.2%"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"p95: 60.1%"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"max: incumbent 63.2%"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"counter cycles: 276"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"zero-counter slots: 0"}
+{"type":"break"}
+{"type":"text","text":"Meta-health:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"max single-config WR: 77.0% caution"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"draw rate: 16.5% caution"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"avg ticks/cap: 73.7% caution"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"timeout rate: 42.6% informational"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"counter cycles: 11,751 healthy"}
+{"type":"break"}
+{"type":"text","text":"Full-budget Phase 4:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"budget: 10,000"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"starts/neighbors: 20/20"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"validation seeds: 5"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"universal-god blockers: 0"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"broad-transfer counters above 55%: 5/16"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"old g24-family counters: 0/16"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"every effective counter has losing matchups"}
+{"type":"break"}
+{"type":"text","text":"Player-realistic Phase 4:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"budget: 500"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"validation seeds: 3 initially, watchlist rechecked at 7"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"broad-transfer counters above 55% after 7-seed watchlist confirmation: 0"}
+{"type":"break"}
+{"type":"text","text":"The archived counter-strategies are not in this repository. `pareto/src/adversarial-attack.ts`"}
+{"type":"text","text":"writes new ones to `pareto/exploits/`, which Git ignores."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Watchlist"}
+{"type":"break"}
+{"type":"text","text":"Runtime watchlist telemetry is intentionally a stub, not a blocker. The"}
+{"type":"text","text":"server tags and logs:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"named watchlist presets: `unicorn`, `disruptor`, `shipper`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"v9 full-budget generalist archetypes for `disruptor` and `shipper`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"the low-budget `unicorn` noise archetype for post-launch tracking"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"draw and long-match quality signals"}
+{"type":"break"}
+{"type":"text","text":"Cloud Run logs tagged `[watchlist]` are the beta monitor. If live ladder"}
+{"type":"text","text":"traffic produces sustained draw rate above 20% or one archetype starts"}
+{"type":"text","text":"winning broadly, the next patch should tune match cadence or trait-space"}
+{"type":"text","text":"coverage before another roster-only cycle."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Production Flags"}
+{"type":"break"}
+{"type":"text","text":"Centralized beta deploy should keep optional authority surfaces off:"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"env"}
+{"type":"code","text":"FEATURE_P2P_DUEL=false"}
+{"type":"code","text":"FEATURE_COMMUNITY_VERIFY=false"}
+{"type":"code","text":"FEATURE_PROOF_LAB=false"}
+{"type":"code","text":"FEATURE_ZK=false"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"text","text":"The server defaults all four flags to `false` and skips registering those"}
+{"type":"text","text":"routes unless explicitly enabled."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Production Auth"}
+{"type":"break"}
+{"type":"text","text":"Server requirements:"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"env"}
+{"type":"code","text":"NODE_ENV=production"}
+{"type":"code","text":"AUTH_MODE=firebase"}
+{"type":"code","text":"AUTH_PROVIDERS=google,github"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"text","text":"The server hard-fails if production tries to run `AUTH_MODE=dev`."}
+{"type":"break"}
+{"type":"text","text":"Closed alpha may use:"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"env"}
+{"type":"code","text":"AUTH_MODE=alpha-token"}
+{"type":"code","text":"M3T4_ALPHA_TOKEN=<secret-manager>"}
+{"type":"code","text":"M3T4_ALPHA_ALLOWLIST=alice,bob"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"text","text":"That mode accepts bearer tokens formatted as `<uid>:<token>` and rejects"}
+{"type":"text","text":"UIDs outside the allowlist when one is configured."}
+{"type":"text","text":"For closed alpha, `client/config.js` should expose only the SHA-256 gate"}
+{"type":"text","text":"hash. The browser sends the entered password as the token after the gate;"}
+{"type":"text","text":"do not publish `M3T4_ALPHA_TOKEN` as static client config."}
+{"type":"break"}
+{"type":"text","text":"Client requirements:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"production host defaults to `firebase` auth mode"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"dev UID auth is local-only"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"deploy must provide `window.__M3T4_FIREBASE_CONFIG__` before `app.js`"}
+{"type":"text","text":"  loads"}
+{"type":"break"}
+{"type":"text","text":"Example deploy-time config:"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"js"}
+{"type":"code","text":"window.__M3T4_AUTH_MODE__ = \"firebase\";"}
+{"type":"code","text":"window.__M3T4_FIREBASE_CONFIG__ = {"}
+{"type":"code","text":"  apiKey: \"...\","}
+{"type":"code","text":"  authDomain: \"m3t4.ai\","}
+{"type":"code","text":"  projectId: \"...\","}
+{"type":"code","text":"  storageBucket: \"...\","}
+{"type":"code","text":"  messagingSenderId: \"...\","}
+{"type":"code","text":"  appId: \"...\""}
+{"type":"code","text":"};"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Remaining Cloud Caveat"}
+{"type":"break"}
+{"type":"text","text":"The game is meta-shippable and now has a Firestore-backed `StableStore`"}
+{"type":"text","text":"for public beta. `FileStableStore` remains acceptable only for a"}
+{"type":"text","text":"single-instance closed-alpha smoke test with explicit data-loss-on-deploy"}
+{"type":"text","text":"risk. Public ranked submissions should deploy with:"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"env"}
+{"type":"code","text":"STORE_BACKEND=firestore"}
+{"type":"code","text":"CORS_ORIGINS=https://m3t4.ai"}
+{"type":"endCode","marker":"```"}

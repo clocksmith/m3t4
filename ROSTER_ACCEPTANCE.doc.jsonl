@@ -1,0 +1,104 @@
+{"type":"document","version":1,"sha256":"c06afc08e93c4e735ed1bf719ba61978a29f58da6193842f923229e24b958aee","eol":"\n"}
+{"type":"heading","level":1,"space":" ","title":"Roster release acceptance criteria"}
+{"type":"break"}
+{"type":"text","text":"Every roster install — whether the result of a re-evolution, a manual"}
+{"type":"text","text":"intervention, or a brain-version bump — must pass this checklist before"}
+{"type":"field","key":"being treated as canonical. Ordered by severity","space":" ","value":"hard gates fail the"}
+{"type":"text","text":"release; soft gates require a written rationale in the commit."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Provenance (hard)"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","check":" ","gap":" ","text":"Install is reproducible from a recorded pipeline: an HOF JSON"}
+{"type":"text","text":"  file, a roster-selected JSON file, and a named mapping are all"}
+{"type":"text","text":"  committed OR referenced by path in the commit message."}
+{"type":"item","indent":"","marker":"-","space":" ","check":" ","gap":" ","text":"`REPLAY_CONSTANTS_HASH` matches what the roster was evolved"}
+{"type":"text","text":"  against. If brain or physics changed, `BEHAVIOR_VERSION` or the"}
+{"type":"text","text":"  relevant constant bumped, and old archives are NOT the authority."}
+{"type":"item","indent":"","marker":"-","space":" ","check":" ","gap":" ","text":"`npm run build` and `npm test` pass. Client `sim/` mirror"}
+{"type":"text","text":"  files are in sync with `sim/dist/`."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Internal ecology (hard)"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","check":" ","gap":" ","text":"`phantom-gate` passes. No installed preset has 0 counters."}
+{"type":"item","indent":"","marker":"-","space":" ","check":" ","gap":" ","text":"Internal max WR < 75% (no dominant slot)."}
+{"type":"item","indent":"","marker":"-","space":" ","check":" ","gap":" ","text":"Internal p95 WR < 75%."}
+{"type":"item","indent":"","marker":"-","space":" ","check":" ","gap":" ","text":"Cycles ≥ 40 in the 16×16 symmetric H2H."}
+{"type":"item","indent":"","marker":"-","space":" ","check":" ","gap":" ","text":"Minimum counter count per preset ≥ 1 (≥ 3 preferred)."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Diversity (hard)"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","check":" ","gap":" ","text":"No pair of presets with attribute distance < 0.25 (true"}
+{"type":"text","text":"  duplicates)."}
+{"type":"item","indent":"","marker":"-","space":" ","check":" ","gap":" ","text":"No pair with matchup-signature distance < 0.10 (behavioral"}
+{"type":"text","text":"  clones)."}
+{"type":"item","indent":"","marker":"-","space":" ","check":" ","gap":" ","text":"Per-attribute coverage: at least 6 of 11 user knobs above 40%"}
+{"type":"text","text":"  range coverage. No weak axis below 20% (wasted dimension)."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"External exploitability (hard)"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","check":" ","gap":" ","text":"Full Phase 4 attack run against the installed roster:"}
+{"type":"text","text":"  `adversarial-attack --targets current --budget ≥ 10000 --baseline-commit <hash>`."}
+{"type":"item","indent":"","marker":"-","space":" ","check":" ","gap":" ","text":"Report aggregate: **mean validatedWr across 16 targets ≤ 65%**."}
+{"type":"text","text":"  A higher mean is a broadly-beatable roster."}
+{"type":"item","indent":"","marker":"-","space":" ","check":" ","gap":" ","text":"Report aggregate: **max validatedWr ≤ 75%**. A higher one"}
+{"type":"text","text":"  means a specific preset is cleanly defeated."}
+{"type":"item","indent":"","marker":"-","space":" ","check":" ","gap":" ","text":"**Fewer than 50% of targets have transferable counters"}
+{"type":"text","text":"  (transferMean > 55%)**. More than that means a universal counter"}
+{"type":"text","text":"  family exists."}
+{"type":"break"}
+{"type":"text","text":"After `npm -w pareto run build`, `node pareto/dist/exploit-report.js --dir <archive> --gate`"}
+{"type":"text","text":"exits nonzero when one of these fails."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Counter geometry (soft — require rationale if violated)"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","check":" ","gap":" ","text":"**Budget pressure on the worst discovered counter**: top3UiSum"}
+{"type":"text","text":"  ≥ 220 and top5UiSum ≥ 310 preferred. Lower means the exploit is"}
+{"type":"text","text":"  cheap and user-reachable. Higher means overdetermined (good)."}
+{"type":"item","indent":"","marker":"-","space":" ","check":" ","gap":" ","text":"**Fragility**: at least 25% of worst counters should have"}
+{"type":"text","text":"  fragilityDelta > 4% (razor-sharp, hard to rediscover). A meta where"}
+{"type":"text","text":"  every counter is a stable basin is too easy to exploit."}
+{"type":"item","indent":"","marker":"-","space":" ","check":" ","gap":" ","text":"**Family distribution**: at most 40% of counters can fall into"}
+{"type":"text","text":"  any single family classification (g24-family, delivery-rush,"}
+{"type":"text","text":"  denial-stall, novel). Monoculture of exploits = structural gap."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Human defender check (soft)"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","check":" ","gap":" ","text":"At least 2 of 16 presets classify as \"true defenders\": their"}
+{"type":"text","text":"  worst found counter wins < 60% AND transferMean < 50%. Defenders"}
+{"type":"text","text":"  are the proof that the physics/policy landscape can support"}
+{"type":"text","text":"  exploit-resistant designs."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Product continuity (soft)"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","check":" ","gap":" ","text":"Installed roster preserves the 16 persona names (`standby`,"}
+{"type":"text","text":"  `blitz`, `incumbent`, ..., `founder`). Any name swap requires a"}
+{"type":"text","text":"  product-side rationale (label confusion, joke preservation, etc.)"}
+{"type":"text","text":"  and should update the client's preset picker copy."}
+{"type":"item","indent":"","marker":"-","space":" ","check":" ","gap":" ","text":"`founder` remains in the lowest WR band (joke preservation)."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Release artifacts"}
+{"type":"break"}
+{"type":"text","text":"Every installed roster commit should include or reference:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"The install JSON: `/tmp/new-roster-<tag>-named.json` or committed"}
+{"type":"text","text":"  under `pareto/rosters/<tag>/`."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"The HOF JSON the install was selected from."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"A phantom-gate summary showing hard-gate pass."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"A full Phase 4 exploit-report output showing external gate pass"}
+{"type":"text","text":"  (or waiver rationale)."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"The `BEHAVIOR_VERSION`, the baseline commit, and the"}
+{"type":"text","text":"  `simConstantsHash` the attack ran against."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Branch decisions"}
+{"type":"break"}
+{"type":"text","text":"The exploit-report's auto-read drives the next-cycle decision:"}
+{"type":"break"}
+{"type":"columns","cells":[" report read "," action "]}
+{"type":"alignment","cells":["---","---"]}
+{"type":"row","cells":[" All external gates pass "," Ship. "]}
+{"type":"row","cells":[" Single family (≥ 70% g24-family or equivalent) "," Brain-path intervention. Bump `BEHAVIOR_VERSION`. Rerun from scratch. "]}
+{"type":"row","cells":[" Multiple transferable families, each < 50% "," Roster-path: add adversarial references to selector pool, reselect. "]}
+{"type":"row","cells":[" Targeted weakness on ≤ 2 slots "," Slot replacement or mutation on those specific slots. "]}
+{"type":"row","cells":[" Ceiling gap > 12 pts but no pattern "," Selection fitness weights need retuning. Go back to `roster-select` config. "]}
+{"type":"break"}
+{"type":"text","text":"One intervention per cycle. Record the chosen branch in the commit."}

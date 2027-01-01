@@ -1,0 +1,19 @@
+name: Document paths
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  paths:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check tracked Markdown names and modes
+        run: |
+          python3 - <<'PY'
+          import subprocess
+          for row in subprocess.check_output(['git','ls-files','-sz']).split(b'\0'):
+              if row.lower().endswith(b'.md'):
+                  info, name = row.split(b'\t',1)
+                  if not info.startswith(b'100644 ') or name.split(b'/')[-1] not in (b'AGENTS.md',b'README.md'):
+                      raise SystemExit(f'Unexpected tracked Markdown: {name!r}')
+          PY

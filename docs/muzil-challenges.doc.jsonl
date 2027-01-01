@@ -1,0 +1,215 @@
+{"type":"document","version":1,"sha256":"2da84420f53c13025d0b0820354d6cedd7bdc0167019624597e0309fceea86fe","eol":"\n"}
+{"type":"heading","level":1,"space":" ","title":"Authoring phone challenges"}
+{"type":"break"}
+{"type":"text","text":"The live catalog is `client/muzil/challenges.json`, a `muzil-challenges/v1`"}
+{"type":"text","text":"object containing a `challenges` array. Add a JSON entry to add a round; no new"}
+{"type":"text","text":"controller or screen code is needed for the existing apps. The catalog currently"}
+{"type":"text","text":"contains three seeded evolving task families plus eight fixed practice tasks: two pickups, a locker handoff, an early-shift alarm, a moved"}
+{"type":"text","text":"meeting, groceries, a train departure and an address to send."}
+{"type":"break"}
+{"type":"text","text":"Each round has one coherent intention, which can entail linked obligations. Make it difficult through app navigation,"}
+{"type":"text","text":"information gathering and interruptions; do not bundle unrelated errands."}
+{"type":"break"}
+{"type":"text","text":"A challenge owns its ID/version, title, intention, success copy, displayed date,"}
+{"type":"text","text":"duration, initial contacts/messages, calendar events, notes, alarms, scheduled"}
+{"type":"text","text":"interruptions, and a goal tree. `challenges.mjs` validates each entry before play."}
+{"type":"text","text":"The complete configuration is stored in each replay, so changing the catalog"}
+{"type":"text","text":"later does not change a saved round. The two original qualification scenarios"}
+{"type":"text","text":"remain in `scenarios.mjs` for retained model experiments and old replays."}
+{"type":"break"}
+{"type":"text","text":"Example single challenge, also accepted by **Load challenge JSON** in the"}
+{"type":"text","text":"stand-in workspace after a round:"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"json"}
+{"type":"code","text":"{"}
+{"type":"code","text":"  \"version\": 1,"}
+{"type":"code","text":"  \"id\": \"library-handoff\","}
+{"type":"code","text":"  \"title\": \"Before the library closes\","}
+{"type":"code","text":"  \"intention\": \"Send Jo the collection code from Notes.\","}
+{"type":"code","text":"  \"success\": \"Jo has the code.\","}
+{"type":"code","text":"  \"date\": \"Wednesday, September 30\","}
+{"type":"code","text":"  \"durationMs\": 150000,"}
+{"type":"code","text":"  \"initial\": {"}
+{"type":"code","text":"    \"contacts\": ["}
+{"type":"code","text":"      { \"id\": \"jo\", \"name\": \"Jo\", \"messages\": [\"Can you send the collection code?\"] }"}
+{"type":"code","text":"    ],"}
+{"type":"code","text":"    \"calendar\": [],"}
+{"type":"code","text":"    \"notes\": \"Library collection code: 4826\","}
+{"type":"code","text":"    \"alarms\": []"}
+{"type":"code","text":"  },"}
+{"type":"code","text":"  \"goal\": {"}
+{"type":"code","text":"    \"kind\": \"message\", \"contact\": \"jo\", \"includes\": [\"4826\"]"}
+{"type":"code","text":"  },"}
+{"type":"code","text":"  \"interruptions\": ["}
+{"type":"code","text":"    {"}
+{"type":"code","text":"      \"id\": \"feed-tease\", \"at\": 9000, \"app\": \"feed\","}
+{"type":"code","text":"      \"title\": \"Someone tagged you\", \"body\": \"Is that actually you?\","}
+{"type":"code","text":"      \"interruptive\": true, \"distraction\": \"reveal\""}
+{"type":"code","text":"    }"}
+{"type":"code","text":"  ]"}
+{"type":"code","text":"}"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Result predicates"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`all`: every child goal must hold. Order is irrelevant."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`any`: at least one child must hold. Both groups can be nested."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`message`: checks the **latest sent message** to `contact`. Optional `time`"}
+{"type":"text","text":"  requires one unambiguous time matching the configured 24-hour value. `includes`"}
+{"type":"text","text":"  requires all listed words/phrases. `choice` takes `options` and `expected` and"}
+{"type":"text","text":"  rejects messages mentioning multiple alternatives."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`note`: checks each saved note using `includes` and/or `choice`; one note must satisfy all conditions. Deleted notes do not count."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`alarm`: the specified 24-hour `time` must exist in the enabled alarm list."}
+{"type":"text","text":"  Version 2 can set `absent: true` to require disabling or deleting an obsolete alarm."}
+{"type":"break"}
+{"type":"text","text":"Text matching normalizes case, Unicode and punctuation and matches whole phrases."}
+{"type":"text","text":"It is deliberately bounded and does not interpret negation, synonyms, or arbitrary"}
+{"type":"text","text":"meaning. Include the exact words needed to solve a task in the visible phone."}
+{"type":"text","text":"Completion follows the resulting state, not an expected sequence of clicks."}
+{"type":"text","text":"Humans and agents use the same controls and evaluator. Agents see visible app"}
+{"type":"text","text":"content; the hidden goal tree is not sent in their observation."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Limits and imports"}
+{"type":"break"}
+{"type":"text","text":"Durations are 30–600 seconds. A challenge has at most 12 contacts, 12 calendar"}
+{"type":"text","text":"events, 12 initial alarms, 50 interruptions and 32 goal nodes. Notification IDs"}
+{"type":"text","text":"must be unique and scheduled inside the duration. References must point to an"}
+{"type":"text","text":"existing contact. Catalogs contain at most 100 challenges. Unknown predicate"}
+{"type":"text","text":"kinds, invalid times, empty goal groups and invalid references fail validation."}
+{"type":"text","text":"A challenge can compose existing apps; a new kind of app or predicate needs code."}
+{"type":"break"}
+{"type":"text","text":"Local import accepts a single challenge or a catalog up to 200 KB, with new IDs."}
+{"type":"text","text":"Imported entries are available for this page session and are embedded in its"}
+{"type":"text","text":"saved replay. Imports do not publish to the site or synchronize to a friend's"}
+{"type":"text","text":"catalog; paired players need the same challenge configuration."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Original thought and interruptions"}
+{"type":"break"}
+{"type":"text","text":"The intention appears above the phone beneath a centered **Remember why ↗**."}
+{"type":"text","text":"It appears for five seconds, fades out for seven, and repeats until the round ends."}
+{"type":"text","text":"Got it hides the current appearance. Remember why reveals it again without"}
+{"type":"text","text":"changing apps, including during an interruption. It is outside the simulated OS."}
+{"type":"break"}
+{"type":"text","text":"Fixed practice uses the original mandatory detours; saved `muzil-phone/2` rounds retain these rules and the one-time thought. New round records use `muzil-phone/3`. A notification appears below the status bar and"}
+{"type":"text","text":"must be opened; there is no dismissal action or Home/Back bypass. Plain alerts"}
+{"type":"text","text":"open their app. `distraction` selects `reveal`, `pairs` or `timing`, followed by"}
+{"type":"text","text":"group-chat replies, a required reaction, and a link into Doom Scroll. A timing"}
+{"type":"text","text":"attempt advances even on a miss; the user must follow the chain, not repeatedly"}
+{"type":"text","text":"retry a precision game. Navigation returns after opening the linked post, with"}
+{"type":"text","text":"the player in the feed rather than automatically back at their task."}
+{"type":"break"}
+{"type":"text","text":"The clock continues throughout. Duplicate title/body/distraction payloads are"}
+{"type":"text","text":"coalesced, resolved payloads never recur within a round, and each completed"}
+{"type":"text","text":"interruption gives eight seconds before another mandatory banner. Alerts that"}
+{"type":"text","text":"arrive during a chain wait until it is complete. The shared engine enforces the"}
+{"type":"text","text":"same rules for humans and agents; drafts persist and detours never win the task."}
+{"type":"text","text":"Actions, reactions, card layouts and timing results reconstruct from replay."}
+{"type":"text","text":"Version 1 replays preserve their original optional detours and dismissal rules;"}
+{"type":"text","text":"`interruptive` remains part of that legacy format."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Evolving challenges (version 2)"}
+{"type":"break"}
+{"type":"text","text":"Challenge version 2 retains the initial-state and goal shapes, and adds:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`pressure.minimumGapMs` (1,000–30,000) and `pressure.recoveryMs`, mapping"}
+{"type":"text","text":"  interruption types to 2,000–15,000 ms windows with a required `message` default."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"An optional `family` (`coordinate`, `prepare`, `repair`) and recorded `seed`."}
+{"type":"text","text":"  These shipped templates regenerate a coherent phone at selection; a custom"}
+{"type":"text","text":"  version 2 import without `family` plays exactly its authored configuration."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Notification `episode`, optional `after` prerequisite event ID, and optional"}
+{"type":"text","text":"  first-occurrence `trigger` (`calendar-left`, `fact-read`, `draft-started`,"}
+{"type":"text","text":"  `detour-return`, `plan-saved`) with `delayMs`. `at` is the fallback deadline."}
+{"type":"text","text":"  Dependencies, active blockers and recovery windows can defer delivery."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Optional `effects`: a replacement `goal`, bounded string `facts`, incoming"}
+{"type":"text","text":"  `messages` (`contact`, `text`), and/or a Calendar update (`index`, full `event`"}
+{"type":"text","text":"  containing title/start/end/note). Effects apply when the banner is delivered."}
+{"type":"text","text":"  External requirements never derive from the player's editable copy. Opening a"}
+{"type":"text","text":"  message notification reveals its persisted text. Already-earned wins are final."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Optional `interaction`: `call`, `group`, `conflict`, `timing`, or `media`, plus"}
+{"type":"text","text":"  `detail` and optional `voicemail`. Calls require a contact. Media uses the"}
+{"type":"text","text":"  existing `distraction` game. Timing accuracy earns a faster exit; misses and the"}
+{"type":"text","text":"  guaranteed exit are bounded waits, with the original clock still running."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Up to four uniquely identified `followups`. Shipped group choices arm one"}
+{"type":"text","text":"  clarification twelve seconds later; its definite response closes the thread."}
+{"type":"break"}
+{"type":"text","text":"The director presents one pending blocking event at a time. It records delivered"}
+{"type":"text","text":"IDs, episode IDs and timestamps in `directorEvents`; it never replays an event"}
+{"type":"text","text":"just because its conversation continues. Phone rules v3 separate semantic actions"}
+{"type":"text","text":"from text-edit events. The same seed and scenario produce the same facts for both"}
+{"type":"text","text":"players; progress signals can differ because players take different actions."}
+{"type":"break"}
+{"type":"text","text":"The result report counts actual time blocked, visits to a Calendar whose finish"}
+{"type":"text","text":"is obsolete, unsuccessful task messages, misses and unhelpful interruption"}
+{"type":"text","text":"choices. Match timeout scoring uses fulfilled goal leaves (`all` sums, `any`"}
+{"type":"text","text":"takes the best branch), then mistakes. It never awards notification taps."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Doom Scroll"}
+{"type":"break"}
+{"type":"text","text":"The `feed` app ID now displays Doom Scroll. Fictional posts are generated from a"}
+{"type":"text","text":"round seed and post index in English, Spanish, French and Portuguese. A local"}
+{"type":"text","text":"stop-word vote guesses language; independent lexical cues produce a playful"}
+{"type":"text","text":"nonsense score. Neither is a trained semantic classifier or a judgment of people."}
+{"type":"text","text":"No network content, model weights or inference is required."}
+{"type":"break"}
+{"type":"text","text":"Native wheel/touch scrolling, keyboard navigation and agent commands become the"}
+{"type":"text","text":"same `next-post` / `previous-post` transitions. `like-post` toggles the current"}
+{"type":"text","text":"post's like. The state survives app navigation and reproduces through replay."}
+{"type":"text","text":"Only five cards are mounted at once. Scroll position, speed, the nonsense score,"}
+{"type":"text","text":"post color and likes feed one WebGPU shader surface. A CSS fallback keeps the"}
+{"type":"text","text":"feed usable if WebGPU is unavailable or lost. Reduced motion draws on demand;"}
+{"type":"text","text":"leaving the feed releases its GPU resources. The original round timer continues."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Checks"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`npm run test:muzil`: JSON validation, all eight outcomes, alternatives, expiry,"}
+{"type":"text","text":"  deterministic feed content, shared actions and replay."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`npm run test:muzil:apps`: Calendar, alarms, Notes, Contacts and Messages editing,"}
+{"type":"text","text":"  search, app-switch persistence, interrupted drafts and replay at desktop/mobile sizes."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`npm run test:muzil:browser`: desktop/mobile phone, drafts, demos and actual peer transport."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`npm run test:muzil:evolving`: current-information decisions and mobile replay."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`npm run test:muzil:match`: three-round match and fresh invitation over retained transport."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`node tools/muzil-interruption-smoke.mjs`: toaster controls, centered original thought,"}
+{"type":"text","text":"  mandatory top banners, bounded detour chains, preserved drafts and replay."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`npm run test:muzil:doom`: WebGPU render, wheel/touch/keyboard input, bounded cards,"}
+{"type":"text","text":"  JSON import, non-pickup task completion, CSS fallback and reduced motion."}
+{"type":"break"}
+{"type":"text","text":"Real model completion on these new tasks has not been qualified. The retained"}
+{"type":"text","text":"Qwen success/latency evidence applies to the original pickup task."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Notification interaction configuration"}
+{"type":"break"}
+{"type":"text","text":"For new evolving scenarios, `notificationPolicies` defines named objects with"}
+{"type":"text","text":"`blocksPhone`, `requireOpen`, `requireResolution`, `gestures`, and `controls`."}
+{"type":"text","text":"`gestures` maps `tap`, `swipeDown`, `swipeUp`, `swipeLeft`, or `swipeRight` to"}
+{"type":"text","text":"`open`, `expand`, `dismiss`, `defer`, `read`, `later`, `answer`, `decline`, or `none`."}
+{"type":"text","text":"Every assigned gesture also has a visible keyboard-operable control."}
+{"type":"text","text":"Answer/Decline require a call interaction. A required opening cannot expose a"}
+{"type":"text","text":"dismiss/defer action. Requiring resolution is independent of requiring entry."}
+{"type":"break"}
+{"type":"text","text":"The shipped catalog contains complete examples. `notificationDefaults` supplies"}
+{"type":"text","text":"`policy`, `quietAfterResolutionMs`, `maxSimultaneousBlocking`, `maxPending`,"}
+{"type":"text","text":"`maxEventsPerEpisode`, `sound`, and `gestureThresholds` (`distancePx`, `axisRatio`)."}
+{"type":"text","text":"These are tuning values, not qualified optimal difficulty settings. Audio defaults"}
+{"type":"text","text":"to off. Browser audio permission is requested only during a user start when a"}
+{"type":"text","text":"scenario requests sound."}
+{"type":"break"}
+{"type":"text","text":"Each event can name a policy. `notificationOverrides[eventId]` overrides its"}
+{"type":"text","text":"policy or its ordinary validated event fields, including arrival `at`, progress"}
+{"type":"text","text":"`trigger`/`delayMs`, copy and `effects`. Event identity cannot be overridden."}
+{"type":"text","text":"Resolution delays are `resolutionTimingMs.answer`, `voicemail`, `miss`, and"}
+{"type":"text","text":"`longExit`. Recurrence requires distinct authored events in the same `episode`;"}
+{"type":"text","text":"identical event IDs are still delivered only once. The episode cap bounds those"}
+{"type":"text","text":"developments. A group’s Later choice can arm its single authored follow-up."}
+{"type":"break"}
+{"type":"text","text":"Each configured event also provides `presentation` (incoming-call, message,"}
+{"type":"text","text":"calendar-update, video, system-sheet) and `classification` (task-update,"}
+{"type":"text","text":"useful-information, unrelated-detour, mixed). These classifications inform"}
+{"type":"text","text":"post-round accounting; they are not shown as hints during play. Player consequences"}
+{"type":"text","text":"are recorded separately in notification history. Essential call handling is not"}
+{"type":"text","text":"counted as an unrelated detour or automatically scored as a mistake. `bait:*`"}
+{"type":"text","text":"identifiers remain replay-compatible; the UI displays their action labels."}
+{"type":"break"}
+{"type":"text","text":"Legacy scenarios without these fields keep their existing replay behavior."}
+{"type":"text","text":"`npm run test:muzil` includes policy/gesture tests and a Node DOM check; native"}
+{"type":"text","text":"IME, dictation, touch, and browser animation behavior require separate device"}
+{"type":"text","text":"verification."}

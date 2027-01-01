@@ -1,0 +1,147 @@
+{"type":"document","version":1,"sha256":"601c8bc8e221aaafd3071465a837139c59667a2b61de85b5a8a6d068daedd9ca","eol":"\n"}
+{"type":"heading","level":1,"space":" ","title":"Duel roster visual and weapon motion correction"}
+{"type":"break"}
+{"type":"text","text":"Completed on 2026-10-23. Source integration into canonical `clocksmith/m3t4`"}
+{"type":"text","text":"main was subsequently authorized. Firebase and service deployment remain held;"}
+{"type":"text","text":"there was no Firestore migration or Doe change. Development used this task's"}
+{"type":"text","text":"isolated `m3t4/` clone on main, based on Mars commit `0fafffa`. The original Mars checkout and all"}
+{"type":"text","text":"its active edits were preserved. Initial dirty files were HUD changes in"}
+{"type":"text","text":"`client/render/canvas2d.js` and `client/render/index.js`; additional work became"}
+{"type":"text","text":"active during this task and was also left untouched."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Shared art direction"}
+{"type":"break"}
+{"type":"text","text":"All six fighters now use imagegen-authored layered pixel-art plates in"}
+{"type":"text","text":"`client/assets/chars/rig-v1/`. The explicit style reference was Sama's original"}
+{"type":"text","text":"`client/assets/chars/sama/monastic_infra/sprite.png`: a narrow adult silhouette,"}
+{"type":"text","text":"small head, hard dark outline and sparse material shading. The prototype was"}
+{"type":"text","text":"visually inspected before the other characters were adapted from it. The six"}
+{"type":"text","text":"new plates have matching source layout and were inspected individually and"}
+{"type":"text","text":"assembled together in the actual browser renderer."}
+{"type":"break"}
+{"type":"columns","cells":[" Fighter "," Retained identity "," New runtime source "]}
+{"type":"alignment","cells":[" --- "," --- "," --- "]}
+{"type":"row","cells":[" sama "," dark hair, navy sweater, faded blue jeans "," `assets/chars/rig-v1/sama.png` "]}
+{"type":"row","cells":[" darrius "," curls, glasses, charcoal blazer, brown trousers "," `assets/chars/rig-v1/darrius.png` "]}
+{"type":"row","cells":[" demis "," bald head, blue glasses, navy suit and tie "," `assets/chars/rig-v1/demis.png` "]}
+{"type":"row","cells":[" mark "," light brown curls, bare arms, sleeveless purple athletic outfit "," `assets/chars/rig-v1/mark.png` "]}
+{"type":"row","cells":[" jensen "," silver hair, glasses, black leather jacket "," `assets/chars/rig-v1/jensen.png` "]}
+{"type":"row","cells":[" elon "," swept dark hair, charcoal jacket "," `assets/chars/rig-v1/elon.png` "]}
+{"type":"break"}
+{"type":"text","text":"Jensen and Elon's smooth chibi portrait sheets were also regenerated against"}
+{"type":"text","text":"Sama's crisp portrait style. Existing paths are retained, preserving three"}
+{"type":"text","text":"expression cells and a full-body cell. Source images are 1254x1254; HUD cells"}
+{"type":"text","text":"are measured from natural image dimensions instead of assuming a 192px sheet."}
+{"type":"text","text":"Existing CSS portrait consumers already use a proportional 2x2 grid."}
+{"type":"break"}
+{"type":"text","text":"The first attempted conventional Jensen atlas failed the exact frame-size and"}
+{"type":"text","text":"proportion requirements and was rejected. Instead of guessing a regular atlas"}
+{"type":"text","text":"or editing raster bytes, this implementation uses validated part rectangles:"}
+{"type":"text","text":"head, torso, upper arm, forearm, fist, thigh and shin. Original generated PNG"}
+{"type":"text","text":"bytes, including alpha, are copied intact. Canvas draws these parts at the same"}
+{"type":"text","text":"56px standing height, 12px torso width, 10x12px head footprint and ground origin."}
+{"type":"text","text":"Nearest-neighbour sampling is explicit. There was no Python, image-library,"}
+{"type":"text","text":"or ad hoc raster rewriting/resizing. `rig-v1/provenance.json` records generation"}
+{"type":"text","text":"inputs, prompts and hashes."}
+{"type":"break"}
+{"type":"field","key":"The trade-off is deliberate","space":" ","value":"fixed full-body frame playback becomes a"}
+{"type":"text","text":"continuous joint rig. It eliminates baked spare arms and lets the same artwork"}
+{"type":"text","text":"perform each weapon's motion. Legs have a deterministic two-part run/jump/fall/"}
+{"type":"text","text":"wall/dive/KO pose; torso lean supports running, striking and hit recoil. Every"}
+{"type":"text","text":"run sample plants a foot at the same baseline. The legacy sheets remain as an"}
+{"type":"text","text":"asset-failure fallback, including their old frame-origin repairs."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Exact weapon and hand semantics"}
+{"type":"break"}
+{"type":"text","text":"`sim/src/weapon-kinematics.ts` owns immutable version-1 profiles for all 24"}
+{"type":"text","text":"weapons. Each has explicit type, duration, reach, windup, strike end, recovery"}
+{"type":"text","text":"and support-grip distance. Per-cell art grip/tip axes remain calibrated in"}
+{"type":"text","text":"`client/render/fighter-art.js`."}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Clubs, axes, mauls and blades have distinct anticipation and overhead strike"}
+{"type":"text","text":"  paths, weights/timings, reach and recovery."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Pikes/lances retract at the hip, thrust on a level axis, then withdraw."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Flails have separate grip, handle joint and lagging head. Chain and handle"}
+{"type":"text","text":"  rotate independently; damage uses the head, never the empty grip-to-head chord."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Nunchucks have a handle, short flexible joint and separate distal baton; the"}
+{"type":"text","text":"  distal baton is the damaging segment."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"A weapon's primary grip is a world socket. Two-bone IK solves the actual"}
+{"type":"text","text":"  shoulder/elbow/wrist to that point. Support hands use a second axial socket"}
+{"type":"text","text":"  on a visible rear handle, not an arbitrary screen offset. All coordinates"}
+{"type":"text","text":"  reflect in fighter-local X before world placement."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"New weapon damage/clashes occur in the strike phase or dive; windup and"}
+{"type":"text","text":"  recovery do not leave an invisible passive foil active. Combat debug draws"}
+{"type":"text","text":"  those actual hit segments. KO drops the live weapon."}
+{"type":"break"}
+{"type":"text","text":"The renderer and simulation consume the same versioned geometry. Character"}
+{"type":"text","text":"frames carry `body`, `weapon`, and `weaponMotionVersion: 1`, so replay labels"}
+{"type":"text","text":"cannot silently substitute another collision weapon. New Play/Tune matches and"}
+{"type":"text","text":"both server match factories persist this identity. Existing replay characters"}
+{"type":"text","text":"without the marker keep their exact historical always-extended foil behavior."}
+{"type":"text","text":"P2P peers advertise support in setup and pin the negotiated motion version in"}
+{"type":"text","text":"each match message. Old or unadvertised peers retain legacy physics for that"}
+{"type":"text","text":"match, and later capability arrival cannot switch a running world. Unsupported"}
+{"type":"text","text":"future versions fail closed. This boundary has pure protocol tests; no live"}
+{"type":"text","text":"WebRTC qualification was run."}
+{"type":"break"}
+{"type":"text","text":"No stored records were rewritten. Version 1 intentionally changes outcomes of"}
+{"type":"text","text":"new matches; this is functional weapon motion, not a cosmetic relabeling."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Validation"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Sim build and browser sim synchronization pass."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"31 focused simulation/geometry/replay tests pass, including all 24 profiles"}
+{"type":"text","text":"  through both facings, continuous phase boundaries, thrusts, lagging flexible"}
+{"type":"text","text":"  joints, damage gating and deterministic trace identity."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"All 100 client tests pass. They include actual rig draw matrices, exactly two"}
+{"type":"text","text":"  arms, exact IK bone lengths, mirrored grip sockets, all source rectangles"}
+{"type":"text","text":"  containing real pixels, and grounded feet throughout a full run cycle."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"9 server/match-boundary tests pass, including replaying a newly generated"}
+{"type":"text","text":"  lance-versus-flail match from the persisted action log and characters."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Server and match-engine TypeScript builds pass; `git diff --check` passes."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Headless Chromium contact sheets at widths 1440 and 390 use all six generated"}
+{"type":"text","text":"  rigs, all 24 actual weapon textures, idle plus four attack samples, both"}
+{"type":"text","text":"  facings, wall-slide, dive and KO. The harness waits for real rig and weapon"}
+{"type":"text","text":"  draw calls; loading fallbacks cannot pass the capture assertions."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Actual `/duel` UI controls select lance, nunchucks and flail, start local"}
+{"type":"text","text":"  matches and capture the arena at both widths. No page errors or horizontal"}
+{"type":"text","text":"  overflow. External requests are blocked; this is local desktop/mobile canvas"}
+{"type":"text","text":"  evidence, not a production or physical-device qualification claim."}
+{"type":"break"}
+{"type":"text","text":"Reproduce:"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":""}
+{"type":"code","text":"npm -w sim run build"}
+{"type":"code","text":"npm run sync:client-sim"}
+{"type":"code","text":"npm run test:client"}
+{"type":"code","text":"node --test sim/dist/test/combat-geometry.test.js sim/dist/test/weapon-kinematics.test.js sim/dist/test/replay-rules.test.js sim/dist/test/replay.test.js"}
+{"type":"code","text":"npm -w match-engine run build"}
+{"type":"code","text":"npm -w server run build"}
+{"type":"code","text":"node --test match-engine/dist/test/weapon-identity.test.js server/dist/test/stable-cosmetics.test.js"}
+{"type":"code","text":"node tools/roster-art-review.mjs OUTPUT"}
+{"type":"code","text":"node tools/roster-game-review.mjs OUTPUT"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Deliverables and status"}
+{"type":"break"}
+{"type":"text","text":"Task workspace `artifacts/before-v2/` and `artifacts/after-v2/` contain matching"}
+{"type":"text","text":"contact sheets and JSON capture reports. `artifacts/game-v2/` contains actual"}
+{"type":"text","text":"Duel UI and arena captures. Test transcripts are under `artifacts/`."}
+{"type":"text","text":"`artifacts/m3t4-roster-review.pdf` packages before/after images and in-game"}
+{"type":"text","text":"captures for sharing. That PDF records the original unpublished visual review;"}
+{"type":"text","text":"source publication was subsequently authorized. Deployment remains held."}
+{"type":"text","text":"No action is denied, pending, or of uncertain outcome. Physical-device testing"}
+{"type":"text","text":"and competitive balance qualification were outside this local visual task."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Canonical main integration"}
+{"type":"break"}
+{"type":"text","text":"The isolated publication clone integrates the three reviewed commits"}
+{"type":"text","text":"`1c7b9f2`, `34e5350`, and `47783b4` with canonical main at `1cb4b47`, preserving"}
+{"type":"text","text":"the avatar selection changes in `3fdda15` and the landing-page update. The merge"}
+{"type":"text","text":"was automatic with no conflicts. All six rig PNG hashes match their reviewed"}
+{"type":"field","key":"provenance. Merged-state verification passes","space":" ","value":"104 client tests, 31 focused"}
+{"type":"text","text":"simulation/replay tests, 9 server/match-boundary tests, all three TypeScript"}
+{"type":"text","text":"builds and browser sim synchronization. Desktop and touch-mobile browser"}
+{"type":"text","text":"captures cover the six fighters and 24 weapons in both directions with no"}
+{"type":"text","text":"page errors or horizontal overflow. No physical-device or live two-peer"}
+{"type":"text","text":"qualification is claimed. No Firebase deployment or Firestore operation was run."}

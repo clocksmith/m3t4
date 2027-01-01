@@ -1,0 +1,88 @@
+{"type":"document","version":1,"sha256":"f51a5dda351008f7a9ecfe21fc9b7126da544448a2f621dea59b2bb2ae5faa90","eol":"\n"}
+{"type":"heading","level":1,"space":" ","title":"Fighter identity and shared AI migration"}
+{"type":"break"}
+{"type":"text","text":"Saved fighters keep their owner ID, slot ID, handles, combat configuration,"}
+{"type":"text","text":"cosmetics, submission times, counters and ratings. All current matches execute"}
+{"type":"text","text":"one shared `runParamBrain`, so an AI upgrade applies to every configuration, not"}
+{"type":"text","text":"only newly created fighters. `aiBehaviorVersion` records the current runtime"}
+{"type":"text","text":"that a roster was migrated for; it does not override historical replay routing."}
+{"type":"text","text":"Match/replay snapshots and their original labels are never rewritten."}
+{"type":"break"}
+{"type":"text","text":"Display names use a versioned, deterministic generator keyed by the owner and"}
+{"type":"text","text":"slot IDs, not by mutable handles. Version 1 combines 142 modifiers and 386 nouns"}
+{"type":"text","text":"from eight domains into 18,512,540 possible labels, each at most 32 characters."}
+{"type":"text","text":"Labels are not unique IDs. Migration retains exact prior labels in `previousNames`"}
+{"type":"text","text":"and stamps `fighterNameVersion`. Repeating migration is a no-op; later user name"}
+{"type":"text","text":"edits and future version markers are preserved. Existing seats outside today's"}
+{"type":"text","text":"four-seat UI cap are included. No old fighters or history are purged."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Local file store"}
+{"type":"break"}
+{"type":"text","text":"Build the simulator, then inspect a dry-run:"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"sh"}
+{"type":"code","text":"npm -w sim run build"}
+{"type":"code","text":"node scripts/migrate-fighter-roster.mjs --file=data/m3t4.json --expected-version=26"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"text","text":"Stop any process writing that file before applying a file migration. The apply"}
+{"type":"text","text":"path checks for changes immediately before atomic replacement, but is not a"}
+{"type":"text","text":"cross-process database transaction. It saves the exact original bytes in an"}
+{"type":"text","text":"adjacent content-hashed backup before any rewrite:"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"sh"}
+{"type":"code","text":"node scripts/migrate-fighter-roster.mjs --file=/private/roster.json --expected-version=26 --apply"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"text","text":"The legacy file server also backs up before its first startup migration. Read-only"}
+{"type":"text","text":"replay inspection does not migrate, seed, back up or write the source file."}
+{"type":"text","text":"System fighter startup no longer replaces saved strategy configs, names or stats."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Full Firestore backfill (operator action, not performed by source publication)"}
+{"type":"break"}
+{"type":"text","text":"The explicit backfill pages the entire `stables` collection, including dormant"}
+{"type":"text","text":"players and every stored seat. It does not use the active-player window. Dry-run"}
+{"type":"text","text":"is the default. Use the existing authorized runtime identity; this tool neither"}
+{"type":"text","text":"creates credentials nor changes permissions."}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"sh"}
+{"type":"code","text":"npm -w sim run build"}
+{"type":"code","text":"npm -w match-engine run build"}
+{"type":"code","text":"npm -w plasma-lab run build"}
+{"type":"code","text":"npx tsc -p functions"}
+{"type":"code","text":"node scripts/migrate-fighter-roster.mjs --firestore --project=PROJECT --expected-version=26"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"text","text":"Only after the reviewed runtime is deployed and a production data migration is"}
+{"type":"text","text":"authorized, use `--apply --backup=/private/unique-backup.jsonl`. The backup file"}
+{"type":"text","text":"must be new. Each transaction re-reads its current stable, durably appends the"}
+{"type":"text","text":"original, updates only the slots array, and updates the public stable/bot"}
+{"type":"text","text":"projections atomically. Concurrent match stats and edits are preserved. Transaction"}
+{"type":"text","text":"retries can produce duplicate original backup entries, intentionally. The tool"}
+{"type":"text","text":"is idempotent and resumable with a new backup path. Keep backups private: they"}
+{"type":"text","text":"contain full saved configurations. They are not public match artifacts."}
+{"type":"break"}
+{"type":"text","text":"Public projections and current-profile reads use the same name migration for"}
+{"type":"text","text":"consistent labels during a rolling upgrade. Historical event/replay views do"}
+{"type":"text","text":"not rename past events. Source publication alone does not upgrade an already"}
+{"type":"text","text":"running remote engine or persist remote data; report those steps separately."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Refreshing the featured static archive"}
+{"type":"break"}
+{"type":"text","text":"The default Watch mode is an explicitly labeled recorded archive, not a live"}
+{"type":"text","text":"ranked feed. Existing action logs stay on their historical rules. To show the"}
+{"type":"text","text":"new engine, generate fresh recordings rather than relabeling old fights:"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"sh"}
+{"type":"code","text":"node scripts/generate-static-matches.cjs --roster=data/m3t4.json --count=48 --seed=260122 --start=1792670400000"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"text","text":"The generator reads only the named local snapshot (no implicit Firestore query),"}
+{"type":"text","text":"uses canonical saved IDs and current names, covers every configured saved seat,"}
+{"type":"text","text":"cycles all three stages, and uses the bounded deterministic matchup selector."}
+{"type":"text","text":"It does not change stored ratings. The old index is retained with a content-hashed"}
+{"type":"text","text":"filename and no old match is removed or overwritten. New matches include engine"}
+{"type":"text","text":"and rules versions plus seed/selection provenance, but no fighter configs."}
+{"type":"text","text":"Background evaluation artifacts remain separate and do not automatically enter"}
+{"type":"text","text":"this featured index. A current complete production snapshot is still required"}
+{"type":"text","text":"if a future featured generation should include all remote fighters."}

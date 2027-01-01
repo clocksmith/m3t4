@@ -1,0 +1,61 @@
+{"type":"document","version":1,"sha256":"8627dd4775bf7f29d79c992bf410b279301dec9fb0f3fa40a7a1014b471b75cb","eol":"\n"}
+{"type":"heading","level":1,"space":" ","title":"Shared Watch, Tune and Play arena"}
+{"type":"break"}
+{"type":"text","text":"All three routes use one presentation shell and one viewport-fit calculation."}
+{"type":"text","text":"At the same viewport and app chrome size, the canvas rectangle is identical."}
+{"type":"text","text":"The 1280×720 logical simulation viewport is preserved; only CSS presentation"}
+{"type":"text","text":"size changes. The renderer keeps its existing integer backing-store policy."}
+{"type":"break"}
+{"type":"text","text":"The toolbar occupies a fixed, shared region. Setup, fighter editors, audio,"}
+{"type":"text","text":"rankings and diagnostics live in a centered native modal dialog. They are moved,"}
+{"type":"field","key":"not re-rendered","space":" ","value":"opening or closing settings preserves the canvas, renderer,"}
+{"type":"text","text":"match seed, editor values and active feed. Start/Test, Pause/Resume and Settings"}
+{"type":"text","text":"remain available outside the dialog. Play's movement/strike touch controls stay"}
+{"type":"text","text":"attached to the arena and retain their coarse-pointer visibility behavior."}
+{"type":"break"}
+{"type":"text","text":"Local Play and Tune freeze simulation/playback while settings are open, then"}
+{"type":"text","text":"restore the prior manually-paused state. A running local match resumes without"}
+{"type":"text","text":"accumulating the time spent in the dialog. Held keyboard and pointer inputs are"}
+{"type":"text","text":"released on open and close. Online Play does not claim a local pause can pause"}
+{"type":"text","text":"its peer; it sends neutral local input while settings are open. Watch continues"}
+{"type":"text","text":"receiving and showing its feed. No simulation rule, AI, ranking or replay engine"}
+{"type":"text","text":"changes are included."}
+{"type":"break"}
+{"type":"text","text":"The native dialog supplies modal focus containment. Done and Escape close it,"}
+{"type":"text","text":"restore the opener, and do not replace match state. Closing during route teardown"}
+{"type":"text","text":"removes listeners without calling back into a new mode. Resize observers and"}
+{"type":"text","text":"visual-viewport/fullscreen listeners are torn down with the route."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Focused checks"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`node --test client/test/arena-shell.test.mjs client/test/fighter-modes.test.mjs`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`npm run test:client`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Start the repository preview and open `/test/arena-layout.html`, then run the"}
+{"type":"text","text":"  responsive checks. This uses actual same-origin route documents at desktop,"}
+{"type":"text","text":"  narrow and landscape CSS viewport sizes. It is not real mobile-device or"}
+{"type":"text","text":"  touch-hardware qualification. The fixture is under `client/test/`, excluded"}
+{"type":"text","text":"  from Hosting by the existing deployment ignore."}
+{"type":"break"}
+{"type":"text","text":"The browser harness checks cross-route bounds, exact aspect ratio, modal bounds,"}
+{"type":"text","text":"canvas identity, focus restoration, local pause/resume, seed preservation, and"}
+{"type":"text","text":"that closing settings does not resume a manually-paused match. It waits for"}
+{"type":"text","text":"bounded readiness and stable layout rather than assuming a fixed network/render"}
+{"type":"text","text":"delay. The fixture makes no ranked or profile writes. For a narrow portrait capture,"}
+{"type":"text","text":"append `?portrait=1`. The fixture exposes real movement controls for its input"}
+{"type":"text","text":"checks, verifies at least 44×44 CSS pixel targets inside the arena, and confirms"}
+{"type":"text","text":"a latched pointer is cleared when settings open. Synthetic pointer coverage is"}
+{"type":"text","text":"not a claim of real touchscreen or coarse-pointer hardware qualification."}
+{"type":"break"}
+{"type":"text","text":"Observed in the cloud Chromium browser at the same CSS viewport:"}
+{"type":"break"}
+{"type":"columns","cells":[" Viewport "," All three routes: x, y, width, height "]}
+{"type":"alignment","cells":[" --- "," --- "]}
+{"type":"row","cells":[" 1180×757 "," 42.4375, 133, 1095.109375, 616 "]}
+{"type":"row","cells":[" 390×844 "," 8, 129, 374, 210.375 "]}
+{"type":"row","cells":[" 844×390 "," 200.671875, 133, 442.65625, 249 "]}
+{"type":"break"}
+{"type":"text","text":"The modal did not change any rectangle. Actual top-level Play checks additionally"}
+{"type":"text","text":"used the native Escape and Done controls, observed a frozen tick while settings"}
+{"type":"text","text":"were open, and confirmed the same match seed continued after closing. The"}
+{"type":"text","text":"focused shell/mode suite passed 7 tests; the complete client suite passed 85."}
+{"type":"text","text":"Simulation/AI/replay implementation and data are byte-unchanged by this UI delta."}

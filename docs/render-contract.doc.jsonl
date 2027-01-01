@@ -1,0 +1,81 @@
+{"type":"document","version":1,"sha256":"e800ab89e711c9ba5e32c56d9aa200754818b21b41c9145549f498714336ecf2","eol":"\n"}
+{"type":"heading","level":1,"space":" ","title":"Render Contract"}
+{"type":"break"}
+{"type":"text","text":"This file documents the presentation/runtime bridge. It is intentionally outside `theming/` because it describes integration obligations, not visual asset data."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Boundaries"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`theming/visual-theme.v1.json`: visual assets only: palettes, sprites, textures, particles, VFX, and generation prompts."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`content/game-copy.v1.json`: copy and fiction only: names, labels, HUD strings, voice lines, objective nouns."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`config/presentation-selection.v1.json`: selected IDs only."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`data/preset-ranking.v1.json`: generated balance/build data, not theme."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`client/styles/tokens.css`: UI chrome and fallback canvas tokens. Cyan navigation/objectives, blue/violet fighters, red danger, and semantic surfaces."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`plasma-lab` compute work: advisory sidecar work only. It must not block"}
+{"type":"text","text":"  render, own the frame budget, mutate ranked state, or consume private render"}
+{"type":"text","text":"  buffers unless a later Plasma derived-compute contract explicitly declares"}
+{"type":"text","text":"  public/redacted regions and receipt bindings."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Notes"}
+{"type":"break"}
+{"type":"text","text":"Fields the renderer must consume across the split manifests. Visual data,"}
+{"type":"text","text":"copy, and selected IDs are intentionally separate so theming cannot grow into"}
+{"type":"text","text":"game rules or product configuration."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"UI Visual Language"}
+{"type":"break"}
+{"type":"text","text":"`client/app.css` composes tokens, primitives, shared components, and mode layouts. Paint lives in `client/styles/tokens.css`; shared controls and page chrome live in `client/styles/components/`. The shared HTML helpers live in `client/ui/`, and Workshop/Roster use the same `client/lib/slider-editor.js`. Inline styles are only for data-dependent artwork cells and meter fills, not alternate themes."}
+{"type":"break"}
+{"type":"text","text":"The fallback canvas renderer reads `--arena-*` tokens from `client/styles/tokens.css`. Authored art, stage palettes, sprites, and generated prompts still belong in `theming/`."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Browser verification and asset delivery"}
+{"type":"break"}
+{"type":"text","text":"Run `npx playwright install chromium`, then `npm run test:ui`. The smoke serves the actual client locally, blocks external services, and checks local fights, archive replay, route navigation, trait preservation, save handoff, and desktop/tablet/phone-width layouts. It checks all registered sprite sheets at native 64×64 cells, including mirrored run/idle and wall-facing slides. Screenshots and a JSON report go to the printed temporary directory. This is headless browser evidence, not physical-device, signed-in, ranked, or P2P qualification."}
+{"type":"break"}
+{"type":"text","text":"Sprite sheets remain lossless PNG. Live stage scenery is code-native in `client/render/stage-art.js`: three cached vector layers per stage, bounded deterministic parallax, atmospheric depth, and reduced-motion support. Legacy WebP/PNG stage assets are retained as archival art, not loaded by the live renderer. Canvas backing resolution uses an integer logical scale sized to the display. Firebase Hosting revalidates code/config and bounds mutable artwork caching; it does not publish test fixtures or unused source packs. No immutable cache promise is made for unversioned asset names."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Presentation bridge and current owners"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Stage selection chooses the stage identity and copy pack. The active renderer dispatches that identity to `stage-art.js`."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Archived stage palettes remain design references; code-native lighting is authored alongside each cached scene."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Legacy `stageVisualPacks` layers/textures describe archived raster source assets. Live geometry and palette ownership is `client/render/stage-art.js`; it never changes simulation platform rectangles."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Particle/effect descriptors are not a universal runtime sprite-sheet registry; current combat effects are code-native."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`selection.characterGraphics[char] + characterGraphics[char][pack].spriteSheet` -> animated body draw."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`selection.characterGraphics[char] + characterGraphics[char][pack].portraits.sheet` and portrait cells -> HUD + character select draw."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`selection.characters[char] + characterVisualPacks[char][pack].colors` -> HP bar, damage numbers, UI accents."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`selection.characters[char] + content/game-copy.v1.json.characters[char][pack]` -> name, label, archetype, voice lines."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`selection.stages[stage] + content/game-copy.v1.json.stages[stage][pack]` -> stage display name and subtitle."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`selection.weaponFamilies[char][tier] + weaponVisuals[char][weaponId].sprite` and `spriteCell` -> weapon layer on top of hand."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`weaponVisuals` trail descriptions are design metadata. Runtime trails and timing are driven by the simulation-frame renderer."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Hit effects currently use code-native rendering, not universal `hitVFX` bitmap sheets."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`selection.weaponFamilies[char][tier] + content/game-copy.v1.json.weapons[char][weaponId]` -> weapon name and copy."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`selection.goalSet + content/game-copy.v1.json.goalSets` -> stage goal labels and replay display labels."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`content/game-copy.v1.json.stageGoalTargets[stage]` -> target names and metric labels per lane."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`selection.deliveryProfile` combines `content/game-copy.v1.json.deliveryProfiles[id]` with `theming/visual-theme.v1.json.objectiveVisuals.deliveryProfiles[id]`."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`selection.targetProfile` combines `content/game-copy.v1.json.targetProfiles[id]` with `theming/visual-theme.v1.json.objectiveVisuals.targetProfiles[id]`."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`selection.hudTextPack + content/game-copy.v1.json.hudTextPacks` -> objective HUD copy."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Weapon animation and hitbox assumptions stay in sim/render code. Do not encode gameplay timing in theming."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Renderer-First Device Ownership"}
+{"type":"break"}
+{"type":"text","text":"The renderer has first claim on the browser session. Compute can borrow"}
+{"type":"text","text":"measured slack through the opt-in worker path, but the live spectator stream,"}
+{"type":"text","text":"ranked playback, frame decode, and input responsiveness must not wait on"}
+{"type":"text","text":"compute. A compute failure is never a render failure."}
+{"type":"break"}
+{"type":"text","text":"Do not claim \"every game frame is a science frame\" or fused-kernel/shared-buffer"}
+{"type":"text","text":"compute until a Plasma derived-compute contract binds source frame hashes,"}
+{"type":"text","text":"buffer-region hashes, producer kernels, lifetimes, and validation policy."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Migration Notes"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Replace source goal labels in `sim/src/stage.ts` and generated `client/sim/stage.js` with the selected goal set only through a display-label resolver."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Keep archived replay artifacts unchanged unless running an explicit replay migration; prefer display-label mapping for legacy records."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Renderer integration must consume stage, objective, character, weapon, copy, and particle manifests through the split files above."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Fighter/weapon acceptance"}
+{"type":"break"}
+{"type":"text","text":"Bodies are 384×768 RGBA PNG, 6×12 cells of 64×64, 41 distinct populated poses in the manifest order. Portraits are 192×192, 2×2 cells of 96×96: neutral, hurt, KO, full body. Weapons are 96×96, 2×2 cells of 48×48: common, rare, epic, legendary. They are four separate rigid items, not four animation frames. All tiers use identical combat timing, reach, hurtboxes and stat budgets; existing Elo gates still apply."}
+{"type":"break"}
+{"type":"text","text":"Jensen and Elon are stylized fictional parody archetypes, with no claimed affiliation or endorsement. Generation is only a draft step. Oversized/shifted generation outputs require explicit reviewed crop/packing receipts before integration, not silent cell clipping. Final acceptance checks actual alpha bounds, all 41 distinct poses, mirrored facings, grounded/air origins, opaque weapon grip/tip endpoints, silhouette reach limits and actual browser playback. The renderer never changes gameplay geometry to fit art."}
+{"type":"break"}
+{"type":"text","text":"`theming/characters.ts` and `theming/weapons.ts` are authoring type contracts, not loaded by the browser. Live bodies are registered in `canvas2d.js`, portraits in `character-presentation.js`, inventory in the mirrored roster catalog, and pivots in `fighter-art.js`. Keep these narrow integrations synchronized; do not infer a universal asset loader."}

@@ -1,0 +1,36 @@
+{"type":"document","version":1,"sha256":"150a5c3e63133a67388b29b3583507feacde9f0480e7647b35ef500f71c73526","eol":"\n"}
+{"type":"heading","level":1,"space":" ","title":"Public source review"}
+{"type":"break"}
+{"type":"text","text":"Reviewed on 2026-09-28 before changing `clocksmith/m3t4` to public. The owner"}
+{"type":"text","text":"selected MIT for the original repository contents, including the checked-in"}
+{"type":"text","text":"strategy presets and tuning artifacts. This supersedes the former undecided"}
+{"type":"text","text":"license and proprietary-preset note in the README."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Scope and results"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Reviewed the fetched `main` branch and tags. Git reported 255 reachable"}
+{"type":"text","text":"  commits; Gitleaks scanned 250 commits containing changes with"}
+{"type":"text","text":"  `--log-opts='--all --full-history' --redact --ignore-gitleaks-allow`."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Triaged all five scanner findings: four occurrences of browser storage-key"}
+{"type":"text","text":"  names and one Firebase client API key. No private credential was identified."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Checked the Firebase key's live metadata: it is the Firebase-created browser"}
+{"type":"text","text":"  key with an API service allowlist. Firebase client config identifies the"}
+{"type":"text","text":"  deployed app; it does not contain an Admin SDK credential. See"}
+{"type":"text","text":"  [Firebase's API-key guidance](https://firebase.google.com/docs/projects/api-keys)."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Checked all three historical versions of `functions/.env.m3ta-ai`. Their"}
+{"type":"text","text":"  TURN username/password are the provider's published Open Relay demo values,"}
+{"type":"text","text":"  documented by [Metered](https://www.metered.ca/tools/openrelay/)."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Checked 36 unique historical `server/data/m3t4.json` snapshots and the"}
+{"type":"text","text":"  `server/data/configs.json` snapshot: all 636 stable/config owner records were"}
+{"type":"text","text":"  system presets. No non-system owner was found in those records."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Reviewed the provisioning runbook and asset-generation documentation. The"}
+{"type":"text","text":"  runbook contains deployment identifiers and commands, rather than private"}
+{"type":"text","text":"  service-account keys or administrative tokens. Promoted artwork has an"}
+{"type":"text","text":"  in-repository generation workflow."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Reviewed dependency license metadata and documented the optional proof"}
+{"type":"text","text":"  tooling's GPL dependencies in [third-party notices](../THIRD_PARTY_NOTICES.md)."}
+{"type":"break"}
+{"type":"text","text":"The review covers checked-in source and reachable history. It is not a"}
+{"type":"text","text":"penetration test, a review of live player data, or a guarantee that automated"}
+{"type":"text","text":"secret detection finds every possible sensitive value. Publishing the source"}
+{"type":"text","text":"does not enable public compute intake or change production settings."}

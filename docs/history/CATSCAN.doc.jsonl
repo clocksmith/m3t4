@@ -1,0 +1,38 @@
+{"type":"document","version":1,"sha256":"53e1954698b296276ca3f8d301ca82acaa3783ade6b07bd2a531ed13fb9f83de","eol":"\n"}
+{"type":"heading","level":1,"space":" ","title":"CATSCAN: m3t4"}
+{"type":"break"}
+{"type":"field","key":"Parent","space":" ","value":"none"}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Target"}
+{"type":"break"}
+{"type":"text","text":"Deterministic ranked bot arena with bounded advisory compute experiments."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Authority"}
+{"type":"break"}
+{"type":"text","text":"Server owns ranked authority; plasma-lab owns isolated advisory work."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Scope"}
+{"type":"break"}
+{"type":"text","text":"Client, simulation, server, analysis, and sidecar boundaries."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Contracts"}
+{"type":"break"}
+{"type":"field","key":"Inputs","space":" ","value":"fighter configurations, match state, assignments. Outputs: match results and separately validated compute receipts."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Invariants"}
+{"type":"break"}
+{"type":"text","text":"Safe-off public intake. No leaked expected hashes or private bots. Strict WebRTC requires verified peer subreceipts. Administrative windows need explicit authorization."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Acceptance"}
+{"type":"break"}
+{"type":"text","text":"Use relevant simulation, server, client, and sidecar tests. Public network claims need identified transport and deployment evidence."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Non-goals"}
+{"type":"break"}
+{"type":"text","text":"Trustless compute claims, broad NAT coverage from one host, or sidecar authority over ranking."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Freedom"}
+{"type":"break"}
+{"type":"text","text":"Improve implementation without changing ranked authority, safe defaults, or evidence meaning."}
+{"type":"break"}
+{"type":"field","key":"Related","space":" ","value":"[GOALS.md](GOALS.md), [INTENT.md](INTENT.md)."}

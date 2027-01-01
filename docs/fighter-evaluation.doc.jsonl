@@ -1,0 +1,234 @@
+{"type":"document","version":1,"sha256":"982c6eae64f5cab9b03cd091d2143d69babbad3d784e2d8d613f7966b0ecc803","eol":"\n"}
+{"type":"heading","level":1,"space":" ","title":"Bounded fighter evaluation"}
+{"type":"break"}
+{"type":"text","text":"`scripts/evaluate-fighter-roster.mjs` runs reproducible, headless matches from a"}
+{"type":"text","text":"local roster. It is a separate evaluation lane, not a second live service."}
+{"type":"text","text":"Every completed result and action log is retained locally. None is automatically"}
+{"type":"text","text":"added to Watch, Firestore, Cloud Tasks, or the authoritative leaderboard."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Run"}
+{"type":"break"}
+{"type":"text","text":"From the repository root, with dependencies installed:"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"sh"}
+{"type":"code","text":"npm -w sim run build"}
+{"type":"code","text":"npm -w match-engine run build"}
+{"type":"code","text":"node scripts/evaluate-fighter-roster.mjs \\"}
+{"type":"code","text":"  --roster=data/m3t4.json --seed=20261022 --count=64 --max-seconds=30 \\"}
+{"type":"code","text":"  --out=/tmp/fighter-evaluation-20261022"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"text","text":"Use a **new** output directory whose parent already exists. Existing runs are"}
+{"type":"text","text":"never overwritten. The CLI rejects output within the public `client/` tree,"}
+{"type":"field","key":"including symlink routes. Keep all outputs private","space":" ","value":"the exact input snapshot"}
+{"type":"text","text":"contains fighter configs and may contain other private imported fields."}
+{"type":"break"}
+{"type":"text","text":"Seed, count, and deadline must all be explicit. Bounds are 1–10,000 matches,"}
+{"type":"text","text":"more than zero and at most 3,600 seconds, 2–256 fighters, and 4 MiB of input JSON."}
+{"type":"text","text":"The deadline is checked **between matches**. One already-started simulation can"}
+{"type":"text","text":"finish after it; this is not a hard process-termination deadline. Each simulation"}
+{"type":"text","text":"retains the existing engine's tick cap. A stopped run reports `time-limit` and"}
+{"type":"text","text":"the exact completed count, not success at the requested count."}
+{"type":"break"}
+{"type":"text","text":"Optional arguments, all in `--name=value` form:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`--stage=datacenter`: a known shared-sim stage."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`--pair-cooldown=8`: do not repeat a pairing within the previous 8 evaluations."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`--fighter-cooldown=1`: rest fighters for one evaluation before reusing them."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`--placement-games=6`: imported games plus local evaluations below this number"}
+{"type":"text","text":"  are newcomer placement matches."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`--out=...`: defaults to a new timestamped directory under `/tmp`."}
+{"type":"break"}
+{"type":"text","text":"No implicit network reads occur. There is no `--firestore`, credentials, public"}
+{"type":"text","text":"generation, deployment, or live-rating mode."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Input and preservation"}
+{"type":"break"}
+{"type":"text","text":"The checked-in `data/m3t4.json` shape is supported directly: `stables` keyed by"}
+{"type":"text","text":"`userId`, with `slots`. Non-null slots retain their actual `userId`, `slotId`,"}
+{"type":"text","text":"`config.id`, name, attributes, initial Elo, and win/loss/draw counts. No synthetic"}
+{"type":"text","text":"system identities, Elo jitter, preset replacement, or automatic renaming is used."}
+{"type":"text","text":"The source file is never modified."}
+{"type":"break"}
+{"type":"text","text":"A smaller explicit input format is also supported:"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"json"}
+{"type":"code","text":"{"}
+{"type":"code","text":"  \"schema\": \"m3t4.evaluation-roster.v1\","}
+{"type":"code","text":"  \"fighters\": ["}
+{"type":"code","text":"    {"}
+{"type":"code","text":"      \"userId\": \"owner-a\","}
+{"type":"code","text":"      \"slotId\": \"permanent-slot-a\","}
+{"type":"code","text":"      \"handle\": \"owner-a\","}
+{"type":"code","text":"      \"slotName\": \"Existing fighter name\","}
+{"type":"code","text":"      \"config\": { \"id\": \"existing-config-id\", \"attributes\": { \"burnRate\": 0.5 } },"}
+{"type":"code","text":"      \"elo\": 1500,"}
+{"type":"code","text":"      \"wins\": 0,"}
+{"type":"code","text":"      \"losses\": 0,"}
+{"type":"code","text":"      \"draws\": 0,"}
+{"type":"code","text":"      \"isHuman\": true,"}
+{"type":"code","text":"      \"lastPlayedAt\": 0,"}
+{"type":"code","text":"      \"style\": \"pressure\""}
+{"type":"code","text":"    },"}
+{"type":"code","text":"    {"}
+{"type":"code","text":"      \"userId\": \"owner-b\","}
+{"type":"code","text":"      \"slotId\": \"permanent-slot-b\","}
+{"type":"code","text":"      \"handle\": \"owner-b\","}
+{"type":"code","text":"      \"slotName\": \"Another fighter\","}
+{"type":"code","text":"      \"config\": { \"id\": \"other-config-id\", \"attributes\": { \"burnRate\": 0.3 } },"}
+{"type":"code","text":"      \"elo\": 1500,"}
+{"type":"code","text":"      \"wins\": 12,"}
+{"type":"code","text":"      \"losses\": 10,"}
+{"type":"code","text":"      \"draws\": 2"}
+{"type":"code","text":"    }"}
+{"type":"code","text":"  ]"}
+{"type":"code","text":"}"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"text","text":"Optional `gamesPlayed` overrides the inferred sum of wins, losses, and draws for"}
+{"type":"text","text":"placement purposes; the original fields remain untouched. Optional `style`"}
+{"type":"text","text":"groups strategically distinct entrants for placement diversity. Optional"}
+{"type":"text","text":"`uncertainty` is a nonnegative Elo-scale **scheduling heuristic**, not a calibrated"}
+{"type":"text","text":"confidence interval. Without it, uncertainty decreases with observed games."}
+{"type":"break"}
+{"type":"text","text":"Use the native-unit configs that the match engine consumes (`configVersion: 1`,"}
+{"type":"text","text":"or omitted). UI-space version 2 configs are rejected instead of silently being"}
+{"type":"text","text":"misinterpreted or rewritten. Legal trajectory/DSL attributes can be evaluated;"}
+{"type":"text","text":"the CLI compiles them before creating output. This tool is not submission budget"}
+{"type":"text","text":"qualification and does not repair, rebalance, or change an imported config."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Matching policy"}
+{"type":"break"}
+{"type":"text","text":"`match-engine/src/background-scheduler.ts` is pure and deterministic. It receives"}
+{"type":"text","text":"only scheduling summaries, explicit seed/sequence, and at most 4,096 recent"}
+{"type":"text","text":"pairings. It does not read private brain attributes, force results, or update Elo."}
+{"type":"break"}
+{"type":"item","indent":"","marker":"1.","space":" ","text":"Exclude self-play and all same-owner slot pairings."}
+{"type":"item","indent":"","marker":"2.","space":" ","text":"Prefer pairs meeting both pair and fighter cooldowns. If none exists, allow"}
+{"type":"text","text":"   an unavoidable fighter-rest fallback while retaining a fresh opponent. Only"}
+{"type":"text","text":"   when **all legal pairs** are cooling down is a pair-repeat fallback allowed."}
+{"type":"text","text":"   The fallback is always recorded; it never spins waiting for a nonexistent pair."}
+{"type":"item","indent":"","marker":"3.","space":" ","text":"Choose a least-evaluated eligible pivot. Among equally served fighters,"}
+{"type":"text","text":"   prioritize newcomers, then uncertainty, then seeded ties. First-pass opponent"}
+{"type":"text","text":"   selection prefers fighters not yet evaluated, covering an even distinct-owner"}
+{"type":"text","text":"   roster in half as many matches when cooldowns allow it."}
+{"type":"item","indent":"","marker":"4.","space":" ","text":"Newcomers prefer unseen opponents and new declared styles, probing seeded"}
+{"type":"text","text":"   lower/middle/upper available rating bands. Established fighters use the Elo"}
+{"type":"text","text":"   gap normalized by both fighters' uncertainties, with a recent-repeat penalty."}
+{"type":"item","indent":"","marker":"5.","space":" ","text":"Track side counts and pairing distribution. The existing `runMatch` seeded"}
+{"type":"text","text":"   side swap and real simulation decide each result. Small runs need not be"}
+{"type":"text","text":"   perfectly side-balanced; use reciprocal experiments for a side-bias claim."}
+{"type":"break"}
+{"type":"text","text":"Local evaluation Elo uses the existing result-based K=16 update. Imported stats"}
+{"type":"text","text":"and authoritative rankings never change. The goal is opportunities for earned"}
+{"type":"text","text":"contenders, not engineered champion turnover or artificially rewarded newcomers."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Artifacts and replay"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`roster.input.json`: byte-for-byte input snapshot, including private configs."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`manifest.json`: limits, seed, stage, scheduling policy, input SHA-256, shared"}
+{"type":"text","text":"  behavior/constants identity, and a SHA-256 fingerprint of the actual built"}
+{"type":"text","text":"  engine plus evaluator. The latter covers dirty builds as well as clean releases."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`schedule.jsonl`: one ordered entry per completed evaluation, including seed,"}
+{"type":"text","text":"  selection rationale, cooldown fallback, and action-log hash."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`matches/evaluation-<seed>-<sequence>.json`: every result, existing public-shaped"}
+{"type":"text","text":"  match doc, full base64 action log, and separate evaluation provenance. Private"}
+{"type":"text","text":"  configs and arbitrary imported fields are not copied into the match doc."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`summary.json`: completed/requested counts, stop reason, schedule hash,"}
+{"type":"text","text":"  throughput, simulation duration percentiles, process peak RSS, unique-pair"}
+{"type":"text","text":"  coverage, per-fighter appearances/opponents/side counts, and local results/Elo."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`failure.json`: written on a simulation/persistence failure when possible;"}
+{"type":"text","text":"  earlier match files remain available, and the CLI exits nonzero."}
+{"type":"break"}
+{"type":"text","text":"The match docs' synthetic timestamps encode explicit simulation seeds through"}
+{"type":"text","text":"the existing `runMatch` input contract. They are **not** a broadcast timeline."}
+{"type":"text","text":"`featured: false` and `lane: background-evaluation` identify their purpose."}
+{"type":"text","text":"The replayable match is nested under `match`, not inserted in `client/matches`."}
+{"type":"break"}
+{"type":"text","text":"To reproduce, use the same built engine, exact input snapshot, options and seed"}
+{"type":"text","text":"with another new output directory. Completed prefixes are deterministic even"}
+{"type":"text","text":"when a wall-time cap stops at different counts. Identical count-complete runs"}
+{"type":"text","text":"have identical schedules, match docs and action logs. Runtime measurements and"}
+{"type":"text","text":"the manifest's generation timestamp are intentionally not deterministic."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Reusing the scheduler for explicit featured generation"}
+{"type":"break"}
+{"type":"text","text":"The public API is exported by `@m3t4/match-engine`:"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"js"}
+{"type":"code","text":"const selection = selectBackgroundPair({"}
+{"type":"code","text":"  fighters: [/* userId, slotId, elo, gamesPlayed, evaluations, uncertainty?, style? */],"}
+{"type":"code","text":"  history: [/* { sequence, a, b } */],"}
+{"type":"code","text":"  seed: 20261022,"}
+{"type":"code","text":"  sequence: 0,"}
+{"type":"code","text":"  pairCooldown: 8,"}
+{"type":"code","text":"  fighterCooldown: 1,"}
+{"type":"code","text":"  placementGames: 6,"}
+{"type":"code","text":"});"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"text","text":"`a`, `b`, and `pivot` are keys from `evaluationFighterKey({userId, slotId})`, which"}
+{"type":"text","text":"uses collision-safe JSON tuples. `selection` also supplies `reason`,"}
+{"type":"text","text":"`placementBand`, skill gaps and explicit fallback fields. `null` means no legal"}
+{"type":"text","text":"cross-owner pair exists. `evaluationSeed(seed, sequence, label?)` supplies a"}
+{"type":"field","key":"reproducible uint32 seed. Caller state is not mutated","space":" ","value":"increment evaluations and"}
+{"type":"text","text":"games from actual results, append chronological history, and retain only the"}
+{"type":"text","text":"last `BACKGROUND_HISTORY_LIMIT` entries. Both pair sides must have their counts"}
+{"type":"text","text":"updated, using the displayed identities when applying `runMatch` Elo."}
+{"type":"break"}
+{"type":"text","text":"A separate explicitly requested generator may reuse this policy to choose"}
+{"type":"text","text":"featured content. Running the evaluation CLI alone never makes that selection,"}
+{"type":"text","text":"publishes an artifact, or changes the live `selectPair` / `matchTick` chain."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Verification and measured baseline"}
+{"type":"break"}
+{"type":"text","text":"Focused commands:"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"sh"}
+{"type":"code","text":"npm -w match-engine test"}
+{"type":"code","text":"node --test scripts/test/evaluate-fighter-roster.test.mjs"}
+{"type":"code","text":"node --check scripts/evaluate-fighter-roster.mjs"}
+{"type":"code","text":"git diff --check"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"text","text":"The initial isolated implementation passed 11 scheduler tests and 6 CLI tests,"}
+{"type":"text","text":"including real seeded replay reproduction, deadline partial completion,"}
+{"type":"text","text":"side-swap-aware local stat updates, identity/config preservation, full first-pass"}
+{"type":"text","text":"coverage, tiny-pool fallbacks, and public-output refusal."}
+{"type":"break"}
+{"type":"text","text":"On 2026-10-22, two 64-match runs using the checked-in 16-fighter roster at base"}
+{"type":"text","text":"`0edd630`, behavior version **25**, seed `20261022`, and a 30-second limit:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"completed in 3.38 and 3.06 seconds: 18.9 and 20.9 matches/second;"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"covered all 16 fighters and 64 distinct pairs out of 120 possible;"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"required zero pair-repeat or fighter-cooldown fallbacks;"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"produced byte-identical schedules and all 64 match/provenance files;"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"had schedule SHA-256"}
+{"type":"text","text":"  `bbe65fb51f08e5a3f5bde4738dd1973c0b5e8881793abccfee50c942ceba5c6d`;"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"reported process peak RSS of approximately 310 and 317 MiB."}
+{"type":"break"}
+{"type":"text","text":"This is a local baseline, **not** v26/rule-v2 qualification or a production"}
+{"type":"text","text":"throughput guarantee. `runMatch` currently calls `simulateTrace`, allocating"}
+{"type":"text","text":"per-tick frames before packaging only the action log. The CLI processes one match"}
+{"type":"text","text":"at a time and does not retain those frames across matches. Simulation dominated"}
+{"type":"text","text":"these runs (3.32/3.01 seconds); no simulator semantics or allocation path was"}
+{"type":"text","text":"changed merely to improve a benchmark. Re-measure after engine changes."}
+{"type":"break"}
+{"type":"heading","level":3,"space":" ","title":"Integrated v26 / rules v2 checkpoint"}
+{"type":"break"}
+{"type":"text","text":"After combining AI v26, the one-second hold rule and the migrated bundled roster,"}
+{"type":"text","text":"two fresh 64-match runs (seed `20261022`, 30-second limit) completed in 2.70 and"}
+{"type":"field","key":"2.67 seconds","space":" ","value":"**23.69 and 23.94 matches/second** on this cloud CPU. Both covered"}
+{"type":"text","text":"all 16 fighters and 64 distinct pairs, with 7–10 evaluations per fighter and no"}
+{"type":"text","text":"pair-repeat or fighter-cooldown fallback. Schedules and all 64 match/provenance"}
+{"type":"text","text":"files were byte-identical; manifest differences were only the wall-clock"}
+{"type":"text","text":"`generatedAt`. Schedule SHA-256:"}
+{"type":"text","text":"`074178cb58a28d850c9b51128b9ab4df6183ce5172033eda3a0a90775a9c7226`."}
+{"type":"text","text":"Peak RSS was approximately 313 and 297 MiB. These are bounded local throughput"}
+{"type":"text","text":"observations, not production capacity or an AI quality comparison across rules."}
+{"type":"break"}
+{"type":"text","text":"A separate 48-match featured generation covers the full 16-fighter bundled roster"}
+{"type":"text","text":"on all three maps (43.79 recorded minutes). A second generation reproduced its"}
+{"type":"text","text":"index and all 48 files exactly. Every previous 700 match document remains"}
+{"type":"text","text":"byte-identical. All 748 action logs reproduce their recorded outcomes through"}
+{"type":"field","key":"the production client replay path","space":" ","value":"200 legacy v23, 500 legacy v24 and 48 v26/rule2."}

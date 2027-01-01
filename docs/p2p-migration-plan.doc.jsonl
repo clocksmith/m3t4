@@ -1,0 +1,157 @@
+{"type":"document","version":1,"sha256":"895ea5488c1f036bbe18aab918443d21f7092f37999447f6b15891f610fad605","eol":"\n"}
+{"type":"heading","level":1,"space":" ","title":"P2P Migration Plan"}
+{"type":"break"}
+{"type":"text","text":"The migration goal is not to remove servers. The goal is to keep servers small:"}
+{"type":"text","text":"Firebase Functions handle identity, signaling writes, assignment tickets, match"}
+{"type":"text","text":"authority, and validation; browsers carry public bytes and public execution"}
+{"type":"text","text":"when peers are available."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Current baseline"}
+{"type":"break"}
+{"type":"text","text":"The repo now has these P2P/Firebase pieces in source:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`webrtcSignal` callable Function for stateless Firestore-mediated signaling."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Spectator mesh client that can relay match/action data over WebRTC and fall"}
+{"type":"text","text":"  back to Firestore/static docs."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Firebase compute client that attempts WebRTC peer execution and falls back to"}
+{"type":"text","text":"  local plasma worker execution."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Firestore presence docs for spectator mesh and compute peers."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Session cleanup through `expireSessions`."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Expected-hash compute validation through Firebase Functions."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Long-term planes"}
+{"type":"break"}
+{"type":"columns","cells":[" Plane "," Owns "," Current placement "]}
+{"type":"alignment","cells":[" --- "," --- "," --- "]}
+{"type":"row","cells":[" Authority "," ranked/live match execution, Elo, private configs "," Firebase Functions "]}
+{"type":"row","cells":[" Control "," auth, signaling writes, assignment tickets, policy "," Firebase Functions "]}
+{"type":"row","cells":[" State "," matches, stables, receipts, presence "," Firestore "]}
+{"type":"row","cells":[" Data "," match/action streams, compute work/results "," WebRTC with Firestore/static fallback "]}
+{"type":"row","cells":[" Validation "," expected-hash receipt acceptance "," Firebase Functions "]}
+{"type":"row","cells":[" Presentation "," spectate/profile/compute UI "," Firebase Hosting "]}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Invariants"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Ranked truth does not move to peers."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"WebRTC is transport only."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Private configs and hidden brain logic never enter public peer payloads."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Public bytes used for validation need stable hashes."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Every compute receipt stays assignment-bound."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Any future strict proof mode must fail closed rather than silently downgrade"}
+{"type":"text","text":"  and still count as strict evidence."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Stage 0: Static and callable substrate"}
+{"type":"break"}
+{"type":"field","key":"Status","space":" ","value":"implemented in source."}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Static matches run from Hosting."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Firebase client config supports static, live, mesh, and compute flags."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Auth/profile callables handle handles and stable submission."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Firestore rules define private/public boundaries."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Stage 1: Live Firebase authority"}
+{"type":"break"}
+{"type":"field","key":"Status","space":" ","value":"implemented in source, deploy-gated."}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`matchTick` runs authoritative matches."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`bootstrapMatch` starts the chain."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`matchTickWatchdog` repairs stalls."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Cloud Tasks schedules the next tick."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Active stables fall back to public system presets if needed."}
+{"type":"break"}
+{"type":"text","text":"Exit condition:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Live feed produces continuous public match docs without Cloud Run arena"}
+{"type":"text","text":"  services."}
+{"type":"break"}
+{"type":"text","text":"Rollback:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Disable live client flag and return to static match feed."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Stage 2: Spectator mesh fanout"}
+{"type":"break"}
+{"type":"field","key":"Status","space":" ","value":"implemented in source, deploy/config-gated."}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"First available spectator can act as primary Firestore reader."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Later spectators discover peers through `meshSessions`."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"WebRTC data channels carry match docs/action payloads."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Firestore/static feed remains fallback."}
+{"type":"break"}
+{"type":"text","text":"Exit condition:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Multiple browsers can watch the same match with only one direct Firestore"}
+{"type":"text","text":"  reader in the happy path."}
+{"type":"break"}
+{"type":"text","text":"Rollback:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Disable mesh flag; direct Firestore/static feed remains intact."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Stage 3: Firebase P2P compute"}
+{"type":"break"}
+{"type":"field","key":"Status","space":" ","value":"implemented in source, deploy/config-gated."}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`computeClaim` mints public deterministic work."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Functions store expected hashes privately."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Browser attempts peer execution over WebRTC."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Local plasma worker fallback executes the same chunk."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`computeSubmitReceipt` validates and aggregates stats."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"WebGPU-capable browsers can receive WebGPU-preferred lanes."}
+{"type":"break"}
+{"type":"text","text":"Exit condition:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`/compute` can opt in, receive assignments, submit accepted receipts, and show"}
+{"type":"text","text":"  aggregate public stats with compute Functions deployed."}
+{"type":"break"}
+{"type":"text","text":"Rollback:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Disable `__M3T4_COMPUTE_FIREBASE__` in Hosting config."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Stage 4: Public receipt/audit hardening"}
+{"type":"break"}
+{"type":"text","text":"Future work:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Add signed receipt envelopes if anonymous public proof needs stronger audit"}
+{"type":"text","text":"  semantics."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Publish append-only receipt-log segments for independent verification."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Add duplicate/quorum validation for selected lanes."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Add admission/invite policy before any broad public-open compute campaign."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Keep aggregate stats privacy-suppressed."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Stage 5: Public artifact mesh"}
+{"type":"break"}
+{"type":"text","text":"Future work:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Content-address public replay/receipt bundles."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Fetch large public artifacts through `cache -> p2p -> http`."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Keep HTTP fallback per request."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Verify hashes before using peer-supplied bytes."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Stage 6: Tournament/public-manifest execution"}
+{"type":"break"}
+{"type":"text","text":"Future work only. A server-authored public manifest could be executed by"}
+{"type":"text","text":"multiple peers, then ratified by Functions if result hashes agree. This remains"}
+{"type":"text","text":"central adjudication, not peer authority."}
+{"type":"break"}
+{"type":"text","text":"Restrictions:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"public configs only"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"exact sim version only"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"no private ranked configs"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"no hidden strategy code"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"no Elo writes without server ratification"}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"What stays centralized"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Auth and account identity."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Submission validation."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Handle uniqueness."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Ranked/live match authority."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Elo/public stable projections."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Signaling write validation."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Assignment minting."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Expected-hash storage."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Receipt validation."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Kill switches and deployment flags."}
+{"type":"break"}
+{"type":"text","text":"These centralized roles can move hosts in the future, but they should remain"}
+{"type":"text","text":"small, observable, and authoritative."}

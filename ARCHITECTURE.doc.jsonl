@@ -1,0 +1,221 @@
+{"type":"document","version":1,"sha256":"d850daaafea86dd524a1c29a1826781deb2ed51e04f0796bf406e14f60af1c85","eol":"\n"}
+{"type":"heading","level":1,"space":" ","title":"m3t4 Architecture"}
+{"type":"break"}
+{"type":"text","text":"m3t4 is split by authority, not by transport. Firebase is the production"}
+{"type":"text","text":"control plane. WebRTC and browser workers move public bytes and public compute,"}
+{"type":"text","text":"but they never own ranked truth."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Authority model"}
+{"type":"break"}
+{"type":"columns","cells":[" Surface "," Authority "," Transport "," Canonical writes "]}
+{"type":"alignment","cells":[" --- "," --- "," --- "," --- "]}
+{"type":"row","cells":[" Static spectate "," baked artifacts "," Firebase Hosting "," none at runtime "]}
+{"type":"row","cells":[" Live match chain "," Firebase Functions "," Cloud Tasks + Firestore "," `matches`, `stables`, `publicStables`, `state/matchChain` "]}
+{"type":"row","cells":[" Profile/submission "," Firebase Functions "," callable HTTPS "," `stables`, `publicStables`, `handles` "]}
+{"type":"row","cells":[" Spectator mesh "," Functions + Firestore signaling "," WebRTC data channel "," transient `webrtc`, `meshSessions` "]}
+{"type":"row","cells":[" Browser compute "," Firebase Functions "," WebRTC first, worker fallback "," `compute_assignments`, `compute_receipts`, aggregate stats "]}
+{"type":"row","cells":[" Local practice "," client only "," in-browser sim "," none "]}
+{"type":"row","cells":[" Legacy server "," Cloud Run "," REST/WebSocket "," rollback/dev only "]}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Core invariants"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`sim/` is deterministic for a fixed rules hash, stage, seed, configs, and"}
+{"type":"text","text":"  action log."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`match-engine/` contains pure match selection/run helpers used by Functions."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Private stable configs are never sent to spectator or compute peers."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Firestore rules block browser writes to authority collections; Functions use"}
+{"type":"text","text":"  Admin SDK for validated mutations."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Expected output hashes for compute assignments are server-held."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"WebRTC is an optimization for fanout and peer execution, not a proof of"}
+{"type":"text","text":"  correctness."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Compute is advisory. Accepted compute receipts cannot alter Elo, roster,"}
+{"type":"text","text":"  match scheduling, private configs, or ranked outcomes."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Runtime planes"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"text"}
+{"type":"code","text":"Presentation plane"}
+{"type":"code","text":"  Firebase Hosting"}
+{"type":"code","text":"  client/modes/spectate.js"}
+{"type":"code","text":"  client/modes/profile.js"}
+{"type":"code","text":"  client/modes/compute.js"}
+{"type":"code","text":""}
+{"type":"code","text":"Authority plane"}
+{"type":"code","text":"  functions/src/submitStable.ts"}
+{"type":"code","text":"  functions/src/claimHandle.ts"}
+{"type":"code","text":"  functions/src/matchTick.ts"}
+{"type":"code","text":"  functions/src/bootstrapMatch.ts"}
+{"type":"code","text":"  functions/src/compute.ts"}
+{"type":"code","text":""}
+{"type":"code","text":"State plane"}
+{"type":"code","text":"  Firestore collections under infra/firestore.rules"}
+{"type":"code","text":""}
+{"type":"code","text":"Peer plane"}
+{"type":"code","text":"  functions/src/webrtcSignal.ts"}
+{"type":"code","text":"  client/lib/peer-mesh.js"}
+{"type":"code","text":"  client/lib/firebase-compute.js"}
+{"type":"code","text":""}
+{"type":"code","text":"Kernel plane"}
+{"type":"code","text":"  client/workers/plasma-worker.js"}
+{"type":"code","text":"  plasma-lab/src/kernels/* reference implementations"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Match feeds"}
+{"type":"break"}
+{"type":"heading","level":3,"space":" ","title":"Static feed"}
+{"type":"break"}
+{"type":"text","text":"Static mode is the default cost floor. `scripts/generate-static-matches.cjs`"}
+{"type":"text","text":"writes public match docs under `client/matches/`. The client reads"}
+{"type":"text","text":"`/matches/index.json`, chooses the current scheduled entry by wall clock, and"}
+{"type":"text","text":"loops the schedule locally."}
+{"type":"break"}
+{"type":"text","text":"No Functions, Firestore reads, Cloud Tasks, or Cloud Scheduler jobs are required"}
+{"type":"text","text":"for static mode."}
+{"type":"break"}
+{"type":"heading","level":3,"space":" ","title":"Live Firebase feed"}
+{"type":"break"}
+{"type":"text","text":"Live mode is activated by client config and deployed Functions:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"1.","space":" ","text":"`bootstrapMatch` acquires or resets the `state/matchChain` lock."}
+{"type":"item","indent":"","marker":"2.","space":" ","text":"`matchTick` loads active stables from Firestore. If fewer than two player"}
+{"type":"text","text":"   slots are available, it adds system preset fallbacks."}
+{"type":"item","indent":"","marker":"3.","space":" ","text":"The deterministic sim runs inside Functions through `match-engine` and"}
+{"type":"text","text":"   `@m3t4/sim`."}
+{"type":"item","indent":"","marker":"4.","space":" ","text":"The Function writes a compact public `matches/{matchId}` document with"}
+{"type":"text","text":"   action log and public refs."}
+{"type":"item","indent":"","marker":"5.","space":" ","text":"Elo, slot stats, and `publicStables/{uid}` projections are updated."}
+{"type":"item","indent":"","marker":"6.","space":" ","text":"The next `matchTick` is enqueued through Cloud Tasks."}
+{"type":"item","indent":"","marker":"7.","space":" ","text":"`matchTickWatchdog` is a repair loop only. It kicks the chain if the head is"}
+{"type":"text","text":"   stale or missing."}
+{"type":"item","indent":"","marker":"8.","space":" ","text":"`releaseChampionCandidates`, when enabled, evaluates the frontier on cron"}
+{"type":"text","text":"   `0 */6 * * *` and writes each selected candidate as a durable system player."}
+{"type":"text","text":"   The scheduled timestamp makes retries idempotent. Public bot names come from"}
+{"type":"text","text":"   a deterministic 65,536-name space, and releases are recorded in"}
+{"type":"text","text":"   `publicBotEvents`."}
+{"type":"break"}
+{"type":"text","text":"This avoids an always-on arena worker while keeping a single authoritative"}
+{"type":"text","text":"match chain."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Spectator mesh"}
+{"type":"break"}
+{"type":"text","text":"The spectator mesh uses the same stateless signaling pattern as compute:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`webrtcSignal` validates a short callable request and writes offer/answer/ICE"}
+{"type":"text","text":"  payloads to `webrtc/{sessionId}`."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Clients subscribe to the Firestore signaling doc with `onSnapshot`."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Once the WebRTC data channel opens, match/action bytes move peer-to-peer."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`meshSessions/{matchId}/peers/{peerId}` is ephemeral presence/discovery."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`expireSessions` deletes stale signaling/presence docs."}
+{"type":"break"}
+{"type":"text","text":"If the mesh cannot establish, spectators fall back to Firestore live feed or"}
+{"type":"text","text":"static match docs."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Browser compute"}
+{"type":"break"}
+{"type":"text","text":"The Firebase compute path is a small notary and validation layer:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"1.","space":" ","text":"A browser opts in and authenticates through Firebase Auth, anonymous if the"}
+{"type":"text","text":"   user has no account session."}
+{"type":"item","indent":"","marker":"2.","space":" ","text":"`computeRegister` stores worker capability: supported kernels, CPU/WebRTC,"}
+{"type":"text","text":"   and WebGPU when `navigator.gpu` exists."}
+{"type":"item","indent":"","marker":"3.","space":" ","text":"`computeClaim` selects a public workload lane. Functions compute the"}
+{"type":"text","text":"   reference output hash and store it in `compute_assignments`."}
+{"type":"item","indent":"","marker":"4.","space":" ","text":"The client attempts WebRTC peer execution using the same `webrtcSignal`"}
+{"type":"text","text":"   callable."}
+{"type":"item","indent":"","marker":"5.","space":" ","text":"If no peer answers, the client runs the same chunk in"}
+{"type":"text","text":"   `client/workers/plasma-worker.js`."}
+{"type":"item","indent":"","marker":"6.","space":" ","text":"`computeSubmitReceipt` accepts or rejects by comparing the submitted hash"}
+{"type":"text","text":"   with the stored expected hash."}
+{"type":"item","indent":"","marker":"7.","space":" ","text":"Public stats are aggregate-only."}
+{"type":"break"}
+{"type":"text","text":"Current workload lanes are public deterministic kernels only:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`prime-search.v0`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`m3t4.seed_sweep.v0`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`m3t4.exploit_search.v0`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`asset.tile_audit.v0`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`ml.image_tile_infer.v0`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`science.microscopy_tile_score.v0`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`science.genome_kmer.v0`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`science.contact_map_tile.v0`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`science.mandelbrot_tile.v0`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`science.heat_diffusion_tile.v0`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`plasma.tensor_tile.v0`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`device_witness.webgpu.v0`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`device_witness.render_fixture.v0`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`device_witness.derived_buffer.v0`"}
+{"type":"break"}
+{"type":"text","text":"Public-artifact and replay-verify kernels remain available in the plasma worker"}
+{"type":"text","text":"and legacy sidecar tooling, but the Firebase auto-claim generator only mints"}
+{"type":"text","text":"safe public workload families it can construct from local public params."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Firestore data model"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"text"}
+{"type":"code","text":"stables/{uid}"}
+{"type":"code","text":"  private player handle, slots, configs, Elo/stat fields"}
+{"type":"code","text":"  browser read: owner only"}
+{"type":"code","text":"  browser write: never"}
+{"type":"code","text":""}
+{"type":"code","text":"publicStables/{uid}"}
+{"type":"code","text":"  public projection with handle, slot names, Elo/stat summaries, no configs"}
+{"type":"code","text":"  browser read: public"}
+{"type":"code","text":"  browser write: never"}
+{"type":"code","text":""}
+{"type":"code","text":"handles/{handle}"}
+{"type":"code","text":"  uniqueness index"}
+{"type":"code","text":"  browser read/write: never"}
+{"type":"code","text":""}
+{"type":"code","text":"matches/{matchId}"}
+{"type":"code","text":"  public match metadata, action log, frame/replay refs"}
+{"type":"code","text":"  browser read: public when live mode enabled"}
+{"type":"code","text":"  browser write: never"}
+{"type":"code","text":""}
+{"type":"code","text":"state/matchChain"}
+{"type":"code","text":"  chain head, locks, next schedule metadata"}
+{"type":"code","text":"  browser read/write: never"}
+{"type":"code","text":""}
+{"type":"code","text":"webrtc/{sessionId}"}
+{"type":"code","text":"  transient signaling payloads"}
+{"type":"code","text":"  writes through webrtcSignal only"}
+{"type":"code","text":""}
+{"type":"code","text":"meshSessions/{matchId}/peers/{peerId}"}
+{"type":"code","text":"  spectator relay presence"}
+{"type":"code","text":"  browser self-scoped write"}
+{"type":"code","text":""}
+{"type":"code","text":"compute_workers/{workerId}"}
+{"type":"code","text":"compute_assignments/{assignmentId}"}
+{"type":"code","text":"compute_receipts/{receiptId}"}
+{"type":"code","text":"compute_peer_presence/{peerId}"}
+{"type":"code","text":"compute_public_stats/latest"}
+{"type":"code","text":"  browser compute state; authority writes through Functions except peer presence"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Auth and profiles"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Firebase Auth is the browser identity layer."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Profile reads use `stables/{uid}` owner-read and `publicStables` for public"}
+{"type":"text","text":"  views."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`claimHandle` mediates handle uniqueness."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`submitStable` validates config compilation, rate-limits by uid/slot, writes"}
+{"type":"text","text":"  private stable state, and updates public projections."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Security rules do not allow direct browser writes to private ranked state."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Legacy Cloud Run services"}
+{"type":"break"}
+{"type":"text","text":"`server/` and Cloud Run provisioning remain in source for rollback and local"}
+{"type":"text","text":"experiments. They are no longer the preferred production path for ordinary"}
+{"type":"text","text":"m3t4.ai operation."}
+{"type":"break"}
+{"type":"text","text":"`plasma-lab` Cloud Run remains useful for staff smoke tests, receipt-log work,"}
+{"type":"text","text":"and advanced sidecar experiments. Production Firebase compute uses the same"}
+{"type":"text","text":"kernel/reference code without requiring that sidecar to be deployed."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Non-goals"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Do not decentralize ranked Elo."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Do not expose private ranked configs to public spectators or compute workers."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Do not claim WebRTC execution proves honest hardware/GPU execution."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Do not claim anonymous Sybil-resistant public compute."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Do not let compute receipts decorate or mutate ranked authority without a"}
+{"type":"text","text":"  later explicit bridge contract."}

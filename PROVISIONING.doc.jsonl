@@ -1,0 +1,309 @@
+{"type":"document","version":1,"sha256":"9eb7017669b054356347c2a0239ccbbc9d4419db11f776171e6d1cabd1aea52b","eol":"\n"}
+{"type":"heading","level":1,"space":" ","title":"Provisioning m3t4.ai"}
+{"type":"break"}
+{"type":"text","text":"This is the Firebase-first provisioning runbook. Project names and service"}
+{"type":"text","text":"addresses identify the existing deployment; credentials remain outside this"}
+{"type":"text","text":"repository. Cloud Run arena services are preserved as legacy rollback/dev"}
+{"type":"text","text":"surfaces. Use your own project and credentials when deploying a fork."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Prerequisites"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Domain `m3t4.ai` registered and DNS controllable."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"GCP/Firebase project `m3ta-ai` with billing intentionally enabled for live"}
+{"type":"text","text":"  Functions modes."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`gcloud`, `firebase`, and `npm` installed."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"A local checkout of this repository."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Enable services"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"bash"}
+{"type":"code","text":"gcloud config set project m3ta-ai"}
+{"type":"code","text":""}
+{"type":"code","text":"gcloud services enable \\"}
+{"type":"code","text":"  firebase.googleapis.com \\"}
+{"type":"code","text":"  firestore.googleapis.com \\"}
+{"type":"code","text":"  cloudfunctions.googleapis.com \\"}
+{"type":"code","text":"  cloudtasks.googleapis.com \\"}
+{"type":"code","text":"  cloudscheduler.googleapis.com \\"}
+{"type":"code","text":"  run.googleapis.com \\"}
+{"type":"code","text":"  identitytoolkit.googleapis.com \\"}
+{"type":"code","text":"  artifactregistry.googleapis.com \\"}
+{"type":"code","text":"  --project=m3ta-ai"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"text","text":"`run.googleapis.com` is still required because Firebase Functions Gen 2 runs on"}
+{"type":"text","text":"Cloud Run under the hood."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Firebase init"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"bash"}
+{"type":"code","text":"firebase login"}
+{"type":"code","text":"firebase use --add m3ta-ai --alias prod"}
+{"type":"code","text":"firebase init hosting firestore functions"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"text","text":"Settings:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Hosting public directory: `client`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Single-page app: yes"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Firestore rules: `infra/firestore.rules`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Functions source: `functions`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Runtime: Node.js 22"}
+{"type":"break"}
+{"type":"text","text":"Create `client/config.js` from `client/config.example.js`. Firebase web config"}
+{"type":"text","text":"values are public identifiers, not secrets. Do not put service accounts, admin"}
+{"type":"text","text":"tokens, or server secrets in `client/config.js`."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Auth providers"}
+{"type":"break"}
+{"type":"text","text":"Firebase Console -> Authentication -> Sign-in method:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Enable Google."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Enable GitHub if account linking through GitHub is desired."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Add `m3t4.ai`, `www.m3t4.ai`, `m3ta-ai.web.app`, and"}
+{"type":"text","text":"  `m3ta-ai.firebaseapp.com` to Authorized Domains."}
+{"type":"break"}
+{"type":"text","text":"Anonymous auth is required for unauthenticated spectators/compute peers when"}
+{"type":"text","text":"Firebase compute or mesh presence is enabled."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Firestore rules"}
+{"type":"break"}
+{"type":"text","text":"Deploy:"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"bash"}
+{"type":"code","text":"firebase deploy --only firestore:rules --project m3ta-ai"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"text","text":"Important rule boundaries:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`stables/{uid}`: owner read only, no browser writes."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`publicStables/{uid}`: public read, no browser writes."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`handles/{handle}`: server-only."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`meshSessions/{matchId}/peers/{peerId}`: public read, self-scoped auth write."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`compute_peer_presence/{peerId}`: public read, self-scoped auth write."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`compute_public_stats/latest`: public read."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Authority writes go through Functions using Admin SDK."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Cloud Tasks queue for live matches"}
+{"type":"break"}
+{"type":"text","text":"Create once if live match scheduling will be deployed:"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"bash"}
+{"type":"code","text":"gcloud tasks queues create matchchain \\"}
+{"type":"code","text":"  --location=us-central1 \\"}
+{"type":"code","text":"  --project=m3ta-ai \\"}
+{"type":"code","text":"  --max-dispatches-per-second=2 \\"}
+{"type":"code","text":"  --max-concurrent-dispatches=2 \\"}
+{"type":"code","text":"  --max-attempts=5"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"text","text":"Grant the Functions service account:"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"bash"}
+{"type":"code","text":"PROJECT=m3ta-ai"}
+{"type":"code","text":"SA=${PROJECT}@appspot.gserviceaccount.com"}
+{"type":"code","text":""}
+{"type":"code","text":"gcloud projects add-iam-policy-binding \"$PROJECT\" \\"}
+{"type":"code","text":"  --member=\"serviceAccount:$SA\" \\"}
+{"type":"code","text":"  --role=\"roles/cloudtasks.enqueuer\""}
+{"type":"code","text":""}
+{"type":"code","text":"gcloud projects add-iam-policy-binding \"$PROJECT\" \\"}
+{"type":"code","text":"  --member=\"serviceAccount:$SA\" \\"}
+{"type":"code","text":"  --role=\"roles/datastore.user\""}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Build"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"bash"}
+{"type":"code","text":"npm install --workspaces"}
+{"type":"code","text":"npm run build"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"text","text":"The build order compiles `sim`, syncs client sim assets, builds"}
+{"type":"text","text":"`match-engine`, builds `plasma-lab` kernel/reference outputs, then builds"}
+{"type":"text","text":"`functions`."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Static Hosting deploy"}
+{"type":"break"}
+{"type":"text","text":"Use this when operating the near-zero-cost static mode:"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"bash"}
+{"type":"code","text":"PROJECT=m3ta-ai node scripts/generate-static-matches.cjs --count=500"}
+{"type":"code","text":"firebase deploy --only hosting --project m3ta-ai"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"field","key":"Expected runtime dependencies","space":" ","value":"Hosting only."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Functions deploy"}
+{"type":"break"}
+{"type":"text","text":"Full Functions deployment:"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"bash"}
+{"type":"code","text":"firebase deploy --only functions --project m3ta-ai"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"text","text":"Narrow deployments:"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"bash"}
+{"type":"code","text":"# Auth/profile/submission"}
+{"type":"code","text":"firebase deploy --only firestore:rules,functions:claimHandle,functions:submitStable --project m3ta-ai"}
+{"type":"code","text":""}
+{"type":"code","text":"# Live match chain"}
+{"type":"code","text":"firebase deploy --only functions:bootstrapMatch,functions:matchTick,functions:matchTickWatchdog --project m3ta-ai"}
+{"type":"code","text":""}
+{"type":"code","text":"# Signaling/session cleanup"}
+{"type":"code","text":"firebase deploy --only functions:webrtcSignal,functions:expireSessions --project m3ta-ai"}
+{"type":"code","text":""}
+{"type":"code","text":"# Firebase browser compute"}
+{"type":"code","text":"firebase deploy --only functions:computeRegister,functions:computeClaim,functions:computeSubmitReceipt,functions:computeMyReceipts,functions:computePublicSummary --project m3ta-ai"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"text","text":"After deploying live match Functions, configure the `MATCH_TICK_URL` environment"}
+{"type":"text","text":"variable for `matchTick` if the Cloud Tasks helper is not deriving it from the"}
+{"type":"text","text":"runtime environment. Then redeploy the affected Function and call"}
+{"type":"text","text":"`bootstrapMatch` once."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Hosting config flags"}
+{"type":"break"}
+{"type":"text","text":"`client/config.js` controls production behavior:"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"js"}
+{"type":"code","text":"window.__M3T4_FIREBASE_CONFIG__ = { /* Firebase web config */ };"}
+{"type":"code","text":"window.__M3T4_FIREBASE_REGION__ = \"us-central1\";"}
+{"type":"code","text":""}
+{"type":"code","text":"// Static mode cost floor."}
+{"type":"code","text":"window.__M3T4_USE_STATIC_MATCHES__ = true;"}
+{"type":"code","text":""}
+{"type":"code","text":"// Live mode, enable only after Functions/rules/tasks are deployed."}
+{"type":"code","text":"window.__M3T4_USE_FIREBASE_FEED__ = false;"}
+{"type":"code","text":"window.__M3T4_USE_WEBRTC_MESH__ = false;"}
+{"type":"code","text":""}
+{"type":"code","text":"// Advisory browser compute, enable only after compute Functions are deployed."}
+{"type":"code","text":"window.__M3T4_COMPUTE_FIREBASE__ = false;"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"text","text":"Keep the live and compute flags false until their Functions and rules are"}
+{"type":"text","text":"verified in the target project."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Match chain operation"}
+{"type":"break"}
+{"type":"text","text":"Bootstrap live mode with the callable after deploy. From an authenticated admin"}
+{"type":"text","text":"context or a local callable helper, call `bootstrapMatch` with an empty payload."}
+{"type":"break"}
+{"type":"text","text":"Runtime behavior:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`matchTick` is the only authoritative match executor."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Cloud Tasks schedules the next tick."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`matchTickWatchdog` repairs missing/stale chain state."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"If active player stables are insufficient, system preset fallback stables are"}
+{"type":"text","text":"  used so the feed stays alive."}
+{"type":"break"}
+{"type":"text","text":"Pause live mode by disabling client live flags and pausing/deleting the watchdog"}
+{"type":"text","text":"scheduler. Existing match docs remain readable."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Firebase compute operation"}
+{"type":"break"}
+{"type":"text","text":"Runtime behavior:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Browser opt-in registers a worker under Firebase Auth."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Functions mint public deterministic assignments only."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Expected hashes stay in `compute_assignments`."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Browser attempts WebRTC peer execution first."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Browser falls back to local `plasma-worker.js` execution."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`computeSubmitReceipt` validates and updates aggregate stats."}
+{"type":"break"}
+{"type":"text","text":"Current compute lanes include CPU and WebGPU workloads. Browsers without"}
+{"type":"text","text":"WebGPU receive CPU lanes. WebGPU-capable browsers can receive tensor/contact/"}
+{"type":"text","text":"Mandelbrot/heat/device-witness lanes."}
+{"type":"break"}
+{"type":"text","text":"Disable compute immediately by setting `window.__M3T4_COMPUTE_FIREBASE__ = false`"}
+{"type":"text","text":"and redeploying Hosting. Existing receipts remain in Firestore until TTL/cleanup"}
+{"type":"text","text":"policy removes them."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Cleanup"}
+{"type":"break"}
+{"type":"text","text":"Delete old Cloud Run services if the Firebase path is the active production"}
+{"type":"text","text":"path:"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"bash"}
+{"type":"code","text":"gcloud run services delete arena-server --region=us-central1 --project=m3ta-ai --quiet"}
+{"type":"code","text":"gcloud run services delete arena-worker --region=us-central1 --project=m3ta-ai --quiet"}
+{"type":"code","text":"gcloud run services delete plasma-lab --region=us-central1 --project=m3ta-ai --quiet"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"text","text":"Clean old image/build artifacts when no longer needed:"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"bash"}
+{"type":"code","text":"gcloud artifacts repositories delete gcf-artifacts \\"}
+{"type":"code","text":"  --location=us-central1 \\"}
+{"type":"code","text":"  --project=m3ta-ai \\"}
+{"type":"code","text":"  --quiet"}
+{"type":"code","text":""}
+{"type":"code","text":"gcloud container images delete gcr.io/m3ta-ai/arena-server --force-delete-tags --quiet"}
+{"type":"code","text":"gcloud container images delete gcr.io/m3ta-ai/plasma-lab --force-delete-tags --quiet"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"text","text":"If a resource is already gone, a not-found response is acceptable."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Post-deploy checks"}
+{"type":"break"}
+{"type":"text","text":"Static mode:"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"bash"}
+{"type":"code","text":"curl -sI https://m3ta-ai.web.app/matches/index.json | head"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"text","text":"Firebase resources:"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"bash"}
+{"type":"code","text":"gcloud functions list --project=m3ta-ai --regions=us-central1"}
+{"type":"code","text":"gcloud scheduler jobs list --location=us-central1 --project=m3ta-ai"}
+{"type":"code","text":"gcloud tasks queues list --location=us-central1 --project=m3ta-ai"}
+{"type":"code","text":"gcloud artifacts repositories list --location=us-central1 --project=m3ta-ai"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"text","text":"Browser checks:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`/spectate` renders and advances matches."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`/profile` signs in and reads/writes only through callable Functions."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`/compute` shows Firebase compute as configured only when the compute flag is"}
+{"type":"text","text":"  enabled."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Browser console has no Firestore permission errors for intended public reads."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Rollback"}
+{"type":"break"}
+{"type":"text","text":"Fast rollback to static mode:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"1.","space":" ","text":"Set live/mesh/compute flags false in `client/config.js`."}
+{"type":"item","indent":"","marker":"2.","space":" ","text":"Deploy Hosting only."}
+{"type":"item","indent":"","marker":"3.","space":" ","text":"Pause watchdog Scheduler jobs."}
+{"type":"item","indent":"","marker":"4.","space":" ","text":"Leave Functions deployed but idle, or delete them if the cost target requires"}
+{"type":"text","text":"   a Hosting-only state."}
+{"type":"break"}
+{"type":"text","text":"Legacy Cloud Run rollback:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"1.","space":" ","text":"Rebuild and deploy `server/` services from the preserved legacy source."}
+{"type":"item","indent":"","marker":"2.","space":" ","text":"Restore any needed Hosting rewrites/API config."}
+{"type":"item","indent":"","marker":"3.","space":" ","text":"Keep Firebase rules restrictive; do not restore direct browser writes to"}
+{"type":"text","text":"   authority collections."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Cost model"}
+{"type":"break"}
+{"type":"columns","cells":[" Service "," Static mode "," Live/compute mode "]}
+{"type":"alignment","cells":[" --- "," --- "," --- "]}
+{"type":"row","cells":[" Firebase Hosting "," primary cost surface, usually free tier "," same "]}
+{"type":"row","cells":[" Firebase Auth "," unused or low "," proportional to active users/anonymous sessions "]}
+{"type":"row","cells":[" Firestore "," static assets only "," reads/writes scale with spectators, matches, receipts "]}
+{"type":"row","cells":[" Functions Gen 2 "," none if undeployed "," scales with submissions, match ticks, signaling, compute claims "]}
+{"type":"row","cells":[" Cloud Tasks "," none "," one dispatch per live match tick "]}
+{"type":"row","cells":[" Cloud Scheduler "," none or paused "," watchdog and cleanup only "]}
+{"type":"row","cells":[" Cloud Run "," none "," legacy only "]}
+{"type":"break"}
+{"type":"text","text":"The desired production shape has no always-on Cloud Run service and no"}
+{"type":"text","text":"self-amplifying compute/match loop."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Separate-org caveat"}
+{"type":"break"}
+{"type":"text","text":"Keep `m3ta-ai` in the intended GCP org and audit IAM bindings when moving"}
+{"type":"text","text":"between orgs. Reissue service-account permissions per project instead of sharing"}
+{"type":"text","text":"broad principals across unrelated workspaces."}

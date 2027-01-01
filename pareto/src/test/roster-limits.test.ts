@@ -3,15 +3,20 @@ import fs from "node:fs";
 import { test } from "node:test";
 import { ROSTER_LIMITS, externalFailures, internalFailures } from "../roster-limits.js";
 
-const written = fs.readFileSync(new URL("../../../ROSTER_ACCEPTANCE.md", import.meta.url), "utf8").replace(/\s+/g, " ");
+// Thresholds span checklist items and continuation lines.
+const written = fs.readFileSync(new URL("../../../ROSTER_ACCEPTANCE.doc.jsonl", import.meta.url), "utf8")
+  .trimEnd().split("\n")
+  .map(line => JSON.parse(line))
+  .filter(row => row.type === "item" || row.type === "text")
+  .map(row => row.text).join(" ").replace(/\s+/g, " ");
 
 function number(pattern: RegExp): number {
   const match = written.match(pattern);
-  assert.ok(match, `ROSTER_ACCEPTANCE.md no longer states ${pattern}`);
+  assert.ok(match, `ROSTER_ACCEPTANCE.doc.jsonl no longer states ${pattern}`);
   return Number(match[1]);
 }
 
-test("the gates use the limits written in ROSTER_ACCEPTANCE.md", () => {
+test("the gates use the limits written in ROSTER_ACCEPTANCE.doc.jsonl", () => {
   assert.deepEqual(ROSTER_LIMITS, {
     maxWr: number(/Internal max WR < (\d+)%/) / 100,
     p95Wr: number(/Internal p95 WR < (\d+)%/) / 100,

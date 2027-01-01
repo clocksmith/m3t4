@@ -1,0 +1,206 @@
+{"type":"document","version":1,"sha256":"e80793c09ba74a5b1eb54861ea0d968020cb073c709450e3ced966f4570ff965","eol":"\n"}
+{"type":"text","text":"> Historical, 2026-11-24: the project portal labels this the historical compute-lab plan. The current direction is [docs/meta-muzil.md](meta-muzil.md). The body below is retained as the historical record; do not read \"This is the current compute plan\" as current direction."}
+{"type":"break"}
+{"type":"heading","level":1,"space":" ","title":"Firebase Browser Compute Plan"}
+{"type":"break"}
+{"type":"text","text":"This is the current compute plan for m3t4. The production path is Firebase"}
+{"type":"text","text":"Functions + Firestore + WebRTC + `client/workers/plasma-worker.js`. The old"}
+{"type":"text","text":"`plasma-lab` Cloud Run sidecar is preserved for staff smokes, receipt-log"}
+{"type":"text","text":"research, and as the source package for deterministic public kernels."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Goal"}
+{"type":"break"}
+{"type":"text","text":"Let opted-in browsers contribute public deterministic compute while keeping"}
+{"type":"text","text":"server cost low and ranked authority isolated."}
+{"type":"break"}
+{"type":"text","text":"The compute lane must be useful, bounded, and honest:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"public inputs only"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"deterministic kernels only"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"server-held expected hashes"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"browser worker execution off the render thread"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"WebRTC peer attempt when possible"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"local worker fallback when peers are unavailable"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Firebase Function validation before public credit"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"aggregate public stats without private per-user leakage"}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Non-crossover boundary"}
+{"type":"break"}
+{"type":"text","text":"Compute must never read or mutate:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"private ranked stable configs"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"hidden brain logic"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"ranked execution authority"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Elo authority except through the live match Function"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"roster release state"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"match scheduling locks"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"server-held expected hashes"}
+{"type":"break"}
+{"type":"text","text":"Accepted compute receipts are advisory. They can power public stats and future"}
+{"type":"text","text":"badges, but they are not ranked truth."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Current implementation"}
+{"type":"break"}
+{"type":"heading","level":3,"space":" ","title":"Client"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`client/lib/firebase-compute.js` is the Firebase compute client."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`client/lib/compute.js` selects Firebase compute when"}
+{"type":"text","text":"  `window.__M3T4_COMPUTE_FIREBASE__ === true`."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`client/workers/plasma-worker.js` executes the actual CPU/WebGPU kernels."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"WebRTC peer execution is attempted first using the shared `webrtcSignal`"}
+{"type":"text","text":"  Function."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Local worker execution is the fallback path."}
+{"type":"break"}
+{"type":"heading","level":3,"space":" ","title":"Functions"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`computeRegister`: records worker session/capability."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`computeClaim`: selects a workload lane and stores the server-held expected"}
+{"type":"text","text":"  hash on the assignment doc."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`computeSubmitReceipt`: validates submitted output hash against the stored"}
+{"type":"text","text":"  expected hash and writes a receipt."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`computeMyReceipts`: returns the caller's recent receipts."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`computePublicSummary`: returns aggregate status/use-case data."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`webrtcSignal`: stateless signaling write validator."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`expireSessions`: deletes stale signaling/presence docs."}
+{"type":"break"}
+{"type":"heading","level":3,"space":" ","title":"Firestore"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"text"}
+{"type":"code","text":"compute_workers/{workerId}"}
+{"type":"code","text":"compute_assignments/{assignmentId}"}
+{"type":"code","text":"compute_receipts/{receiptId}"}
+{"type":"code","text":"compute_public_stats/latest"}
+{"type":"code","text":"compute_peer_presence/{peerId}"}
+{"type":"code","text":"webrtc/{sessionId}"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"text","text":"`compute_assignments` contains expected hashes and must not be browser-readable."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Assignment lifecycle"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"text"}
+{"type":"code","text":"user opts in"}
+{"type":"code","text":"  -> anonymous/account Firebase Auth"}
+{"type":"code","text":"  -> computeRegister(capability)"}
+{"type":"code","text":"  -> computeClaim(workerId)"}
+{"type":"code","text":"      Function selects lane"}
+{"type":"code","text":"      Function builds public params"}
+{"type":"code","text":"      Function runs reference kernel"}
+{"type":"code","text":"      Function stores expectedOutputHash privately"}
+{"type":"code","text":"      Function returns assignment without expected hash"}
+{"type":"code","text":"  -> browser tries WebRTC peer compute"}
+{"type":"code","text":"  -> fallback to local plasma worker if peer path fails"}
+{"type":"code","text":"  -> computeSubmitReceipt(receipt)"}
+{"type":"code","text":"      Function compares outputHash to expectedOutputHash"}
+{"type":"code","text":"      Function writes accepted/rejected receipt"}
+{"type":"code","text":"      Function updates aggregate stats"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Runtime surfaces"}
+{"type":"break"}
+{"type":"text","text":"Browsers advertise:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`cpu` when Worker + Web Crypto are available."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`webrtc` when `RTCPeerConnection` exists."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`webgpu` when `navigator.gpu` exists."}
+{"type":"break"}
+{"type":"text","text":"Claim selection prefers WebGPU lanes only for WebGPU-capable browsers. CPU-only"}
+{"type":"text","text":"browsers still receive safe CPU lanes."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Workload lanes"}
+{"type":"break"}
+{"type":"text","text":"CPU-oriented lanes:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`prime-search.v0`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`asset.tile_audit.v0`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`ml.image_tile_infer.v0`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`science.microscopy_tile_score.v0`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`science.genome_kmer.v0`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`m3t4.seed_sweep.v0`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`m3t4.exploit_search.v0`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`device_witness.render_fixture.v0`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`device_witness.derived_buffer.v0`"}
+{"type":"break"}
+{"type":"text","text":"WebGPU-preferred lanes:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`plasma.tensor_tile.v0`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`science.contact_map_tile.v0`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`science.mandelbrot_tile.v0`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`science.heat_diffusion_tile.v0`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`device_witness.webgpu.v0`"}
+{"type":"break"}
+{"type":"text","text":"The plasma worker still contains additional kernels such as replay/public"}
+{"type":"text","text":"artifact verification for legacy sidecar and future explicit assignment flows."}
+{"type":"text","text":"The automatic Firebase claim generator mints only the lanes it can construct"}
+{"type":"text","text":"from public local params."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Validation model"}
+{"type":"break"}
+{"type":"text","text":"Current Firebase production validation is expected-hash validation:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Functions generate or normalize public assignment params."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Functions run the matching reference kernel."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Functions store `expectedOutputHash` in `compute_assignments`."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Browser workers only receive assignment ID, token, kernel ID/hash, input hash,"}
+{"type":"text","text":"  and params."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Receipt acceptance is a direct hash comparison."}
+{"type":"break"}
+{"type":"text","text":"This is not a trusted-browser or trusted-GPU claim. The browser is treated as an"}
+{"type":"text","text":"untrusted executor of deterministic public work."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"WebRTC compute model"}
+{"type":"break"}
+{"type":"text","text":"WebRTC is transport only:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Offerer claims an assignment from Functions."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Offerer creates a `webrtc` signaling session."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Target peer sees an offer where `offer.purpose === \"compute\"`."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Peer runs the chunk in its own plasma worker and returns a result over the"}
+{"type":"text","text":"  data channel."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Offerer submits the final receipt to Functions."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"If the peer does not answer or the channel fails, the offerer computes locally"}
+{"type":"text","text":"  and submits a fallback receipt."}
+{"type":"break"}
+{"type":"text","text":"A WebRTC receipt means the result travelled through a peer channel. It does not"}
+{"type":"text","text":"prove the peer was honest hardware."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Flags"}
+{"type":"break"}
+{"type":"text","text":"Client flags:"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"js"}
+{"type":"code","text":"window.__M3T4_COMPUTE_FIREBASE__ = true;"}
+{"type":"code","text":"window.__M3T4_COMPUTE_STUN_URLS__ = [\"stun:stun.l.google.com:19302\"];"}
+{"type":"code","text":"window.__M3T4_COMPUTE_ICE_SERVERS__ = [{ urls: \"stun:stun.l.google.com:19302\" }];"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"text","text":"Legacy sidecar flags such as `FEATURE_COMPUTE_LAB_ROUTES`,"}
+{"type":"text","text":"`COMPUTE_ACCEPT_ASSIGNMENTS`, and `FEATURE_COMPUTE_WEBRTC_DATA` apply only to"}
+{"type":"text","text":"the optional `plasma-lab` Cloud Run sidecar path."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Production guardrails"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Keep `__M3T4_COMPUTE_FIREBASE__` false until compute Functions and rules are"}
+{"type":"text","text":"  deployed."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Keep assignment payloads public and bounded."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Keep `compute_assignments` private."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Keep cleanup deployed so stale signaling/presence docs do not accumulate."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Watch Firestore reads/writes and Functions invocation counts after enabling"}
+{"type":"text","text":"  compute."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Do not claim Sybil resistance, hardware attestation, private-input compute,"}
+{"type":"text","text":"  or ranked compute authority."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Future bridge work"}
+{"type":"break"}
+{"type":"text","text":"A stricter future public compute tier can add:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"signed browser receipts"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"invite/admission controls"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"duplicate/quorum validation for selected lanes"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"receipt-log segment publication"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"independent verifier packages"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"strict WebRTC-only assignment policies"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"tournament/public-manifest match verification"}
+{"type":"break"}
+{"type":"text","text":"Those are additive. The current Firebase path is already useful as low-cost,"}
+{"type":"text","text":"expected-hash, public deterministic volunteer compute."}

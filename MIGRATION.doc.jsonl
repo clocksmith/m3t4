@@ -1,0 +1,184 @@
+{"type":"document","version":1,"sha256":"7ccc4a351c794205d9e1e9cc79acdb34e3cb438c82614fc2f68e8c661960cf96","eol":"\n"}
+{"type":"heading","level":1,"space":" ","title":"m3t4 migration: Cloud Run services to Firebase-first architecture"}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Current target"}
+{"type":"break"}
+{"type":"text","text":"The target architecture is Firebase Hosting + Firebase Auth + Firestore +"}
+{"type":"text","text":"Firebase Functions Gen 2, with WebRTC for peer fanout and browser compute."}
+{"type":"text","text":"Cloud Run arena services are legacy rollback/dev surfaces, not the default"}
+{"type":"text","text":"production path."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Modes"}
+{"type":"break"}
+{"type":"columns","cells":[" Mode "," Client flag "," Backend required "," Cost shape "]}
+{"type":"alignment","cells":[" --- "," --- "," --- "," --- "]}
+{"type":"row","cells":[" Static matches "," default or `__M3T4_USE_STATIC_MATCHES__ = true` "," Hosting only "," near-zero "]}
+{"type":"row","cells":[" Live Firebase feed "," `__M3T4_USE_FIREBASE_FEED__ = true` "," Firestore + Functions + Cloud Tasks "," proportional to matches/spectators "]}
+{"type":"row","cells":[" Spectator mesh "," `__M3T4_USE_WEBRTC_MESH__ = true` "," `webrtcSignal` + Firestore presence "," lowers Firestore fanout reads "]}
+{"type":"row","cells":[" Firebase compute "," `__M3T4_COMPUTE_FIREBASE__ = true` "," compute callables + `webrtcSignal` "," proportional to opted-in work "]}
+{"type":"row","cells":[" Legacy Cloud Run "," legacy config "," arena-server/arena-worker/plasma-lab "," rollback/dev "]}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Static mode"}
+{"type":"break"}
+{"type":"text","text":"Static mode ships generated public match docs with Hosting:"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"bash"}
+{"type":"code","text":"PROJECT=m3ta-ai node scripts/generate-static-matches.cjs --count=500"}
+{"type":"code","text":"firebase deploy --only hosting --project m3ta-ai"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"text","text":"The browser loads `/matches/index.json`, chooses the current match by local wall"}
+{"type":"text","text":"clock, replays frames locally, and loops through the schedule. No Functions,"}
+{"type":"text","text":"Firestore listeners, Tasks, Scheduler, Cloud Run, or compute jobs are required."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Live Firebase match chain"}
+{"type":"break"}
+{"type":"text","text":"Deploy these pieces when player submissions and live scheduling are needed:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Firestore rules from `infra/firestore.rules`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`submitStable`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`claimHandle`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`bootstrapMatch`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`matchTick`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`matchTickWatchdog`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`webrtcSignal`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`expireSessions`"}
+{"type":"break"}
+{"type":"text","text":"Create the Cloud Tasks queue once:"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"bash"}
+{"type":"code","text":"gcloud tasks queues create matchchain \\"}
+{"type":"code","text":"  --location=us-central1 \\"}
+{"type":"code","text":"  --project=m3ta-ai \\"}
+{"type":"code","text":"  --max-dispatches-per-second=2 \\"}
+{"type":"code","text":"  --max-concurrent-dispatches=2 \\"}
+{"type":"code","text":"  --max-attempts=5"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"text","text":"Grant the Functions service account Cloud Tasks enqueue and Firestore access."}
+{"type":"text","text":"The live chain flow is:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"1.","space":" ","text":"`bootstrapMatch` initializes the chain."}
+{"type":"item","indent":"","marker":"2.","space":" ","text":"`matchTick` picks a pair from active stables plus system fallbacks."}
+{"type":"item","indent":"","marker":"3.","space":" ","text":"`matchTick` runs the sim, writes a public match doc, updates private/public"}
+{"type":"text","text":"   stable state, and enqueues the next tick."}
+{"type":"item","indent":"","marker":"4.","space":" ","text":"`matchTickWatchdog` repairs stale chain state."}
+{"type":"item","indent":"","marker":"5.","space":" ","text":"`releaseChampionCandidates` evaluates the configured frontier on cron"}
+{"type":"text","text":"   `0 */6 * * *` when the release flag is enabled. Each selected winner becomes"}
+{"type":"text","text":"   a durable system player keyed by the scheduled release, with one named bot"}
+{"type":"text","text":"   from the deterministic 65,536-name space. Retries reuse the same identity,"}
+{"type":"text","text":"   and each release is recorded in `publicBotEvents`."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Firebase compute path"}
+{"type":"break"}
+{"type":"text","text":"Deploy these when public advisory compute should work from the hosted client:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`computeRegister`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`computeClaim`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`computeSubmitReceipt`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`computeMyReceipts`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`computePublicSummary`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`webrtcSignal`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`expireSessions`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Firestore rules for compute presence/stats"}
+{"type":"break"}
+{"type":"text","text":"No `plasma-lab` Cloud Run sidecar is required for this path. Functions import"}
+{"type":"text","text":"`@m3t4/plasma-lab` reference kernels and the browser uses"}
+{"type":"text","text":"`client/workers/plasma-worker.js`."}
+{"type":"break"}
+{"type":"text","text":"The browser attempts WebRTC peer execution first and falls back to local worker"}
+{"type":"text","text":"execution. Functions validate receipts against server-held expected hashes."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Build order"}
+{"type":"break"}
+{"type":"text","text":"The Functions build depends on generated outputs from `sim`, `match-engine`,"}
+{"type":"text","text":"and `plasma-lab`:"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"bash"}
+{"type":"code","text":"npm run build"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"text","text":"That runs:"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"text"}
+{"type":"code","text":"sim build"}
+{"type":"code","text":"client sim sync"}
+{"type":"code","text":"match-engine build"}
+{"type":"code","text":"plasma-lab build"}
+{"type":"code","text":"functions build"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"text","text":"Firebase Functions predeploy uses the same dependency order."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Deploy sequence"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"bash"}
+{"type":"code","text":"cd m3t4"}
+{"type":"code","text":""}
+{"type":"code","text":"firebase deploy --only firestore:rules --project m3ta-ai"}
+{"type":"code","text":"firebase deploy --only functions --project m3ta-ai"}
+{"type":"code","text":"firebase deploy --only hosting --project m3ta-ai"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"text","text":"For a narrow deployment, use named Functions:"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"bash"}
+{"type":"code","text":"firebase deploy --only functions:submitStable,functions:claimHandle --project m3ta-ai"}
+{"type":"code","text":"firebase deploy --only functions:webrtcSignal,functions:expireSessions --project m3ta-ai"}
+{"type":"code","text":"firebase deploy --only functions:computeRegister,functions:computeClaim,functions:computeSubmitReceipt,functions:computeMyReceipts,functions:computePublicSummary --project m3ta-ai"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"text","text":"Do not deploy unless billing, auth, rules, and client config are intentionally"}
+{"type":"text","text":"ready."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Decommissioned legacy pieces"}
+{"type":"break"}
+{"type":"text","text":"The following are not required for Firebase-first production:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`arena-server` Cloud Run REST/WebSocket fanout"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`arena-worker` Cloud Run singleton match loop"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`plasma-lab` Cloud Run coordinator"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Hosting rewrites to dead `/api/**` or `/ws` services"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Container/Artifact Registry images from old Cloud Run and failed Functions"}
+{"type":"text","text":"  builds"}
+{"type":"break"}
+{"type":"text","text":"The source directories remain for rollback/dev and for shared kernels."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Firestore model changes"}
+{"type":"break"}
+{"type":"columns","cells":[" Legacy "," Firebase-first "]}
+{"type":"alignment","cells":[" --- "," --- "]}
+{"type":"row","cells":[" WebSocket firehose "," `matches/{matchId}` + current match pointer + optional WebRTC mesh "]}
+{"type":"row","cells":[" Cloud Run submit routes "," callable `submitStable` and `claimHandle` "]}
+{"type":"row","cells":[" arena-worker loop "," Cloud Tasks chained `matchTick` "]}
+{"type":"row","cells":[" plasma-lab compute coordinator "," Firebase compute callables + plasma worker/reference kernels "]}
+{"type":"row","cells":[" `/api/compute/*` "," callable compute Functions "]}
+{"type":"row","cells":[" `/api/duel/*` signaling "," `webrtcSignal` + Firestore transient docs "]}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Rollback"}
+{"type":"break"}
+{"type":"text","text":"Rollback keeps the legacy source available:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"1.","space":" ","text":"Disable Firebase live/compute flags in `client/config.js`."}
+{"type":"item","indent":"","marker":"2.","space":" ","text":"Return to static match mode or redeploy Cloud Run arena services from"}
+{"type":"text","text":"   `server/` if needed."}
+{"type":"item","indent":"","marker":"3.","space":" ","text":"Keep Firestore rules deployed; they are stricter than the legacy browser"}
+{"type":"text","text":"   direct-write model."}
+{"type":"item","indent":"","marker":"4.","space":" ","text":"Pause Cloud Scheduler jobs and delete Cloud Tasks queue if live match chain"}
+{"type":"text","text":"   is disabled for an extended maintenance window."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Cost watchpoints"}
+{"type":"break"}
+{"type":"text","text":"Watch these after enabling live/compute modes:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Firestore reads from spectator listeners."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Firestore writes from `matchTick` and `computeSubmitReceipt`."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Function invocations from compute polling."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Cloud Tasks dispatch count."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Artifact Registry build images after Functions deploys."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Stale `webrtc`, `meshSessions`, and `compute_peer_presence` docs if cleanup"}
+{"type":"text","text":"  is not deployed."}
+{"type":"break"}
+{"type":"text","text":"The cost shape should remain proportional to actual users, matches, and opted-in"}
+{"type":"text","text":"compute receipts. There should be no self-amplifying worker registration or"}
+{"type":"text","text":"server-side auto-seed loop."}

@@ -22,7 +22,7 @@ control is used. A prepared peer can execute inference for a requester without
 weights. Automatic mesh discovery, remote partition placement, selective weight
 acquisition, and replacement recovery are not yet connected to this page.
 
-See [implementation, local library copies, and acceptance](docs/meta-muzil.md).
+See [implementation, local library copies, and acceptance](docs/meta-muzil.doc.jsonl).
 This source change is not a deployment claim.
 
 ---
@@ -210,23 +210,23 @@ PROJECT=m3ta-ai node scripts/generate-static-matches.cjs --count=500
 
 ## Docs
 
-- `ARCHITECTURE.md` — authority boundaries and runtime architecture.
-- `MIGRATION.md` — static/Firebase migration and mode selection.
-- `PROVISIONING.md` — Firebase/GCP provisioning runbook.
-- `docs/distributed-compute.md` — public-safe compute claim boundary.
-- `docs/compute-lab-plan.md` — compute lanes, receipt contract, flags.
-- `docs/p2p-migration-plan.md` — mesh rollout plan.
+- `ARCHITECTURE.doc.jsonl` — authority boundaries and runtime architecture.
+- `MIGRATION.doc.jsonl` — static/Firebase migration and mode selection.
+- `PROVISIONING.doc.jsonl` — Firebase/GCP provisioning runbook.
+- `docs/distributed-compute.doc.jsonl` — public-safe compute claim boundary.
+- `docs/compute-lab-plan.doc.jsonl` — compute lanes, receipt contract, flags.
+- `docs/p2p-migration-plan.doc.jsonl` — mesh rollout plan.
 
 ## Licensing
 
 M3T4's original source, checked-in presets, and tuning artifacts are available
 under the [MIT License](LICENSE). Third-party dependencies retain their own
-licenses; see [third-party notices](THIRD_PARTY_NOTICES.md), including the
+licenses; see [third-party notices](THIRD_PARTY_NOTICES.doc.jsonl), including the
 GPL-3.0 dependencies used by the optional proof tooling.
 
 Live player stables, credentials, and production database contents remain
 private operational data and must not be committed. See the
-[public-source review](docs/public-source-review.md) for the publication scope.
+[public-source review](docs/public-source-review.doc.jsonl) for the publication scope.
 
 ## Game entry points
 
@@ -274,7 +274,7 @@ source and rules.
 ## Evidence and boundaries
 
 The current implementation and missing mesh capabilities are recorded in
-[Meta Muzil architecture](docs/meta-muzil.md). A paired whole-model executor does
+[Meta Muzil architecture](docs/meta-muzil.doc.jsonl). A paired whole-model executor does
 not qualify distributed partition execution. Target acceptance uses a requester
 without weights, separate prepared partition executors, a replacement, and an
 initially empty contributor. Useful reply drafting remains a product hypothesis.
@@ -282,7 +282,7 @@ initially empty contributor. Useful reply drafting remains a product hypothesis.
 Historical ranked authority, private bots, credentials, and safe-off compute
 intake retain their protections. This direction does not enable public compute
 intake or authorize production deployment. Historical goals are retained in
-[the archive](docs/history/GOALS.md).
+[the archive](docs/history/GOALS.doc.jsonl).
 
 <!-- project-goals:end -->
 

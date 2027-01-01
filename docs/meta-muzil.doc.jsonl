@@ -1,0 +1,437 @@
+{"type":"document","version":1,"sha256":"0ed4ef760624bf0671cc981b62d3fb4627519f72c689cefaccefc25cc773032c","eol":"\n"}
+{"type":"heading","level":1,"space":" ","title":"Meta Muzil: implementation and acceptance"}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Product requirement"}
+{"type":"break"}
+{"type":"text","text":"A human or a teachable stand-in controls a believable simulated phone to finish"}
+{"type":"text","text":"an intention. Removing Doppler removes model-driven play and reply assistance."}
+{"type":"text","text":"Removing Reploid removes paired play and inference on the connected computer."}
+{"type":"text","text":"Human play stays available without model weights, accounts, or network services."}
+{"type":"break"}
+{"type":"text","text":"The target mesh separates the requester from every execution stage. Prepared"}
+{"type":"text","text":"partition executors serve first use; consenting contributors acquire verified"}
+{"type":"text","text":"partition dependencies in the background. A complete-model peer is an implemented"}
+{"type":"text","text":"integration path, not fulfillment of that distributed-partition target."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Implemented page"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`/muzil/`: a short introduction and bouncing phone peeking out of a pop-up toaster."}
+{"type":"text","text":"  The orange lever and start button press, pop and expand it into the playable phone."}
+{"type":"text","text":"  The five-position toast dial supports tap, pointer/touch drag and native arrow"}
+{"type":"text","text":"  keys. Its five positions select an alarm, shopping list, pickup coordination,"}
+{"type":"text","text":"  pickup preparation or plan repair task. Higher settings seat the phone deeper"}
+{"type":"text","text":"  and increase warmth, warm-up time and launch smoke. A single electrical spark"}
+{"type":"text","text":"  and drifting smoke accompany the pop; reduced motion skips those effects. Entry"}
+{"type":"text","text":"  time does not consume the round clock; reduced motion skips the animation."}
+{"type":"text","text":"  The menu offers Play, Let your stand-in try, Watch replay, and Play with a friend. Without a ready executor, the live entry reads “Connect a stand-in”; replay uses saved actions without inference. A centered"}
+{"type":"text","text":"  task sits above the phone beneath a centered “Remember why ↗”. It appears for"}
+{"type":"text","text":"  five seconds, fades out for seven, then repeats throughout the round. “Got it”"}
+{"type":"text","text":"  hides that appearance; recall reveals it for another five seconds without"}
+{"type":"text","text":"  navigating the phone. The text keeps its layout space while hidden, so the"}
+{"type":"text","text":"  phone does not move. Hidden text is inert and excluded from accessibility."}
+{"type":"text","text":"  The complete phone scales to the viewport with bottom padding and no page"}
+{"type":"text","text":"  scrolling during play, keeping a narrow 9:19.5 aspect ratio. Apps scroll inside"}
+{"type":"text","text":"  the phone. Messages, Calendar, Notes,"}
+{"type":"text","text":"  Contacts and Clock use familiar app layouts with working controls."}
+{"type":"text","text":"  The toaster phone rises in front of transparent page copy, settles for 600 ms,"}
+{"type":"text","text":"  then expands over 950 ms. Opening copy stays visible through expansion. The task reveal follows, and the game clock starts after “Got it” or five seconds;"}
+{"type":"text","text":"  reduced motion skips the entry animation."}
+{"type":"text","text":"  Desktop/mobile layouts and reduced-motion and keyboard paths are supported."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`/history`: preserved arena entry. Existing arena routes and assets remain."}
+{"type":"text","text":"  The historical page links back with native navigation."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Messages supports search, drafts, sending, and new conversations through Contacts."}
+{"type":"text","text":"  Calendar has month/day navigation, event details, and event creation/editing/deletion."}
+{"type":"text","text":"  Clock supports adding, editing, toggling and deleting alarms. Notes supports"}
+{"type":"text","text":"  multiple autosaved notes, search and deletion. Contacts has searchable cards,"}
+{"type":"text","text":"  editable names/phone/email, creation/deletion, and a Message action."}
+{"type":"text","text":"  App switching, home/back, notification center and the feed remain available."}
+{"type":"text","text":"  Event/contact drafts can be resumed after app switches; interruptions return to"}
+{"type":"text","text":"  the same editor. All changes use shared human/agent actions and deterministic"}
+{"type":"text","text":"  replay. Deleting a contact preserves the conversation and recipient identity."}
+{"type":"text","text":"  Each new round starts from its challenge data; these are round-local changes."}
+{"type":"text","text":"  This is a simulated OS; it does not observe or control real phone apps."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Three seeded task families now lead normal play: Coordinate a pickup, Prepare"}
+{"type":"text","text":"  a pickup plan, and Repair a plan that becomes obsolete. Names, times, entrances,"}
+{"type":"text","text":"  app sources and linked obligations vary together. Eight fixed JSON challenges"}
+{"type":"text","text":"  remain available as practice and saved-replay fixtures. The two original calm"}
+{"type":"text","text":"  model-qualification scenarios remain in the tooling; they are not evidence of"}
+{"type":"text","text":"  model performance on the fast evolving tasks."}
+{"type":"text","text":"  [Authoring guide](muzil-challenges.md) covers versioned data and imports."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Doom Scroll is a native scrolling fictional social feed with seeded multilingual"}
+{"type":"text","text":"  posts, local language/nonsense heuristics, likes, and scroll-reactive WebGPU"}
+{"type":"text","text":"  effects. Five cards stay mounted; CSS fallback and reduced motion are supported."}
+{"type":"text","text":"  Post navigation and likes are recorded through the shared action engine."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"The same validated transitions serve humans and agents. Observations contain"}
+{"type":"text","text":"  visible controls/text; model memory retains previously observed information."}
+{"type":"text","text":"  New rounds use phone rules v3. Evolving challenge version 2 events update"}
+{"type":"text","text":"  external facts and the current goal independently of editable Calendar, Notes,"}
+{"type":"text","text":"  alarms and drafts. A correct resulting state wins immediately; later events"}
+{"type":"text","text":"  cannot revoke it. Some sources update Calendar; other updates only arrive in"}
+{"type":"text","text":"  Messages, leaving the editable calendar obsolete."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Configured blocking banners cannot be bypassed with Home/Back; optional banners"}
+{"type":"text","text":"  can be expanded, dismissed or deferred. Opening and finishing have separate"}
+{"type":"text","text":"  requirements. Calls offer a full"}
+{"type":"text","text":"  four-second answer or a partial voicemail pointing to Messages. Vague/postponed"}
+{"type":"text","text":"  group replies arm one follow-up; a definite response closes the episode."}
+{"type":"text","text":"  Calendar conflicts offer inspection or retaining the old plan. Timing precision"}
+{"type":"text","text":"  exits immediately after stopping; a miss waits four seconds, and the guaranteed"}
+{"type":"text","text":"  exit waits six. Media resolution offers a return or optional continued reading."}
+{"type":"text","text":"  Fixed practice and v1/v2 saved replays retain their original detour rules."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"The deterministic notification director uses scenario timing, dependencies and"}
+{"type":"text","text":"  first-occurrence progress signals, with one pending blocker and"}
+{"type":"text","text":"  four-second recovery windows in the current policy data. Prepare and Repair"}
+{"type":"text","text":"  add linked obligations. Historical scenarios keep their original recovery values. Event IDs prevent retransmission;"}
+{"type":"text","text":"  distinct developments can share an episode. The scenario seed and actual event"}
+{"type":"text","text":"  deliveries are recorded. Opponent progress never enters this policy."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Text editing has a separate 4,000-edit safety bound, outside the 400 semantic"}
+{"type":"text","text":"  actions. UI typing coalesces for 120 ms and flushes before navigation, field"}
+{"type":"text","text":"  changes and timer advancement; drafts and accepted edits remain replayable."}
+{"type":"text","text":"  Obsolete but originally legal agent actions get at most three consecutive"}
+{"type":"text","text":"  re-observations. Malformed output and identity mismatches still stop execution."}
+{"type":"text","text":"  The clock is the same for human and model-controlled play."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Results distinguish task-update handling and unrelated detours, observed obsolete-calendar"}
+{"type":"text","text":"  visits and meaningful mistakes. Partial task obligations remain hidden during"}
+{"type":"text","text":"  play; no evaluator checklist enters the phone or model observation."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Local profiles store demonstrations and an explicit imitation/improvement"}
+{"type":"text","text":"  objective. No fine-tuning, automatic improvement claim, or behavioral diagnosis."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Recorded replay uses actions and scenario data; new agent play uses inference."}
+{"type":"text","text":"  Profiles and the last replay can be exported. Real reply material is not stored."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Real Reploid WebRTC pairing with copied codes. A dedicated match owner runs"}
+{"type":"text","text":"  best-of-three Coordinate/Prepare/Repair rounds with common seeds, explicit"}
+{"type":"text","text":"  readiness and a three-second countdown. It retains the peer connection and"}
+{"type":"text","text":"  exposes only playing/interrupted/finished/disconnected opponent status. A verified correct finish"}
+{"type":"text","text":"  stops a still-playing opponent, preserving their partial replay as a match loss."}
+{"type":"text","text":"  Earlier elapsed time breaks two finishes that cross in transit; two timeouts compare distinct"}
+{"type":"text","text":"  fulfilled obligations, then fewer mistakes. Ties add no points. Two wins or"}
+{"type":"text","text":"  three played rounds finish the match. Fresh invitations preserve the connection."}
+{"type":"text","text":"  This friendly client-owned match trusts device clocks and reported action times;"}
+{"type":"text","text":"  it does not establish cheat resistance or network latency fairness."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Local or paired Doppler inference. Pairing authorizes simulated observations"}
+{"type":"text","text":"  and the selected profile for requested agent play. Real reply text needs a"}
+{"type":"text","text":"  separate checkbox; no automatic sending. The contributor explicitly enables"}
+{"type":"text","text":"  incoming jobs. Jobs have bounded sizes, deadlines, cancellation and a single"}
+{"type":"text","text":"  active slot. Disconnect rejects pending work. Unloading drains active execution."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Source ownership and local copies"}
+{"type":"break"}
+{"type":"text","text":"Run `npm run sync:runtime` from this repository with sibling `../reploid` and"}
+{"type":"text","text":"`../doppler` checkouts. No npm/CDN runtime substitution occurs."}
+{"type":"break"}
+{"type":"text","text":"The script follows Reploid's relative transport/config imports. Doppler resolves"}
+{"type":"text","text":"kernels and configuration dynamically, so its runtime source tree is copied with"}
+{"type":"text","text":"JS, JSON, WGSL and WASM assets. Neither copy includes model binaries, node_modules,"}
+{"type":"text","text":"credentials, or symlink targets. Both retain LICENSE. Generated `client/vendor/`"}
+{"type":"text","text":"is ignored by git and regenerated before Hosting deployment. Do not edit copies."}
+{"type":"break"}
+{"type":"text","text":"`client/muzil/runtime-sources.json` records revisions, working-tree state, file"}
+{"type":"text","text":"counts and aggregate source hashes; `client/vendor/manifest.json` records each"}
+{"type":"text","text":"file hash. `npm run check:runtime` checks source and copy identity. A normal first"}
+{"type":"text","text":"page load fetches neither vendor library. Connection loads Reploid; explicit"}
+{"type":"text","text":"model preparation loads Doppler."}
+{"type":"break"}
+{"type":"text","text":"The selected initial model is Gemma 3 1B Q4K/F16, about 1.05 GB including tokenizer."}
+{"type":"text","text":"The script copies Doppler's tracked refreshed qualification manifest. It references"}
+{"type":"text","text":"the same shard hashes as the pinned published artifact at Hugging Face revision"}
+{"type":"text","text":"`7c3d30e300bcb02cbd68fb0db3eee64fbf738f99`. Explicit Hosting redirects supply those"}
+{"type":"text","text":"shards/tokenizer assets without bundling weights. OPFS caching uses the local"}
+{"type":"text","text":"refreshed manifest; using the old hosted manifest directly fails current runtime"}
+{"type":"text","text":"validation. Copying this manifest does not certify a public signed Capsule."}
+{"type":"break"}
+{"type":"field","key":"First requesting-player weight bytes","space":" ","value":"zero. A contributor's model preparation"}
+{"type":"text","text":"still costs bandwidth, storage, and GPU memory. Keeping an executor ready removes"}
+{"type":"text","text":"that cost from subsequent requesters. The app shows unavailable capacity honestly."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Distributed execution"}
+{"type":"break"}
+{"type":"text","text":"The distributed helper uses Reploid's authenticated requester entry and direct"}
+{"type":"text","text":"A–B partition channel. Only contributors import Doppler execution. The requesting"}
+{"type":"text","text":"phone sends authorized observations and receives proposed actions; it carries no"}
+{"type":"text","text":"intermediate tensors. The phone validates match, round, controller, attempt and"}
+{"type":"text","text":"observation ownership before applying a still-legal action."}
+{"type":"break"}
+{"type":"text","text":"The mesh policy explicitly selects both the model artifact directory and its"}
+{"type":"text","text":"piece-index URL. Their existing identity pins remain mandatory. A missing or"}
+{"type":"text","text":"unavailable policy fails before preparing compute; selecting another model cannot"}
+{"type":"text","text":"silently retain Gemma's artifact URLs. Initializing coordination alone imports no"}
+{"type":"text","text":"Doppler runtime and downloads no model weights. Action decision receipts include"}
+{"type":"text","text":"completion timestamps for recovery measurement; real reply text is not added to"}
+{"type":"text","text":"those metrics."}
+{"type":"break"}
+{"type":"text","text":"Doppler defines executable partitions and an independently hash-verified piece"}
+{"type":"text","text":"index. Reploid coordinates bounded acquisition, cache reuse and source replacement."}
+{"type":"text","text":"This page supplies an exact HTTP range source and OPFS cache; it does not yet"}
+{"type":"text","text":"supply a peer weight source. Shared embeddings are genuinely needed by both stages."}
+{"type":"text","text":"The pinned-manifest development path is not signed Capsule qualification."}
+{"type":"break"}
+{"type":"text","text":"Contributors advertise readiness after actual loading. Draining refuses new work"}
+{"type":"text","text":"and settles admitted attempts. Loss can restart an affected request on another"}
+{"type":"text","text":"explicitly connected entry with a new attempt and ownership generation. This is"}
+{"type":"text","text":"reconstruction from authorized input, not KV-cache migration. Healthy requests"}
+{"type":"text","text":"retain their owners. A rematch cannot accept an old inference result."}
+{"type":"break"}
+{"type":"text","text":"Earlier Gemma inference was exercised between a Mac and an Intel Linux machine through"}
+{"type":"text","text":"Tailscale WebRTC, with no requester weights. One retained baseline produced eight"}
+{"type":"text","text":"valid model actions and a first valid action in 5.6 seconds. It did **not** finish"}
+{"type":"text","text":"the appointment. Subsequent lifecycle runs exercised joining, abrupt loss, restart"}
+{"type":"text","text":"and draining, but failed the valid-action gate on model output formatting. Those"}
+{"type":"text","text":"runs did not meet product acceptance; do not infer autonomous completion from transport"}
+{"type":"text","text":"or unit-test success. Whole-model comparison reproduced an empty model response"}
+{"type":"text","text":"to the same longer prompt, so that failure was not unique to split execution."}
+{"type":"break"}
+{"type":"text","text":"Discovery uses explicit connection codes. No public seed fleet, automatic"}
+{"type":"text","text":"placement, global reservations, checkpoint migration, Bayesian scheduling, or"}
+{"type":"text","text":"public signed model acquisition is provisioned. Peers are not attested hardware."}
+{"type":"text","text":"Operators can inject `MUZIL_RTC_CONFIG`; no TURN credentials are committed."}
+{"type":"text","text":"The Reploid test-only `tests/fixtures/tailnet-stun.js` can expose tailnet ICE"}
+{"type":"text","text":"candidates where browsers advertise only LAN addresses. SSH access alone does not"}
+{"type":"text","text":"prove a WebRTC route."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Commands and evidence"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"sh"}
+{"type":"code","text":"npm run sync:runtime"}
+{"type":"code","text":"npm run dev"}
+{"type":"code","text":"npm run test:muzil"}
+{"type":"code","text":"npm run test:client"}
+{"type":"code","text":"npm run test:muzil:browser"}
+{"type":"code","text":"npm run check:runtime"}
+{"type":"code","text":"# Optional physical GPU check; requires sibling local model files:"}
+{"type":"code","text":"npm run test:muzil:inference"}
+{"type":"code","text":"npm run test:muzil:mesh -- --ui --personalized --lifecycle --require-completion"}
+{"type":"code","text":"# Enforce autonomous completion as a separate quality gate:"}
+{"type":"code","text":"npm run test:muzil:inference -- --require-completion"}
+{"type":"code","text":"# Compare unchanged and personalized controllers against an explicit artifact:"}
+{"type":"code","text":"npm run test:muzil:model -- --model-dir /absolute/model-directory --out /tmp/muzil-candidate"}
+{"type":"code","text":"# Run on a separately prepared browser (CDP and app origin must be reachable):"}
+{"type":"code","text":"npm run test:muzil:model -- --model-dir /local/manifest-directory \\"}
+{"type":"code","text":"  --cdp http://127.0.0.1:9334 --origin http://127.0.0.1:7795 \\"}
+{"type":"code","text":"  --model-url http://127.0.0.1:7806 --out /tmp/muzil-remote-candidate"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"text","text":"The browser smoke uses actual Chrome and actual local Reploid WebRTC. Its executor"}
+{"type":"text","text":"fixture tests transport and cancellation only. It also plays tasks on desktop and"}
+{"type":"text","text":"mobile, preserves drafts, saves demonstrations, replays, races and rematches,"}
+{"type":"text","text":"and opens the historical site. Screenshots/report are written under the system"}
+{"type":"text","text":"temporary directory. Model quality must be measured separately with real inference."}
+{"type":"break"}
+{"type":"text","text":"For local GPU evaluation, `node tools/dev-serve.mjs --local-models` exposes only"}
+{"type":"text","text":"JSON/bin artifacts under `../doppler/models/local` at `/__models/`. It binds to"}
+{"type":"text","text":"loopback by default; this route is absent from Firebase Hosting. Do not present"}
+{"type":"text","text":"local filesystem load timing as public download timing."}
+{"type":"break"}
+{"type":"text","text":"The useful reply mode is an early product hypothesis. Model drafts can be wrong;"}
+{"type":"text","text":"people review and copy them. There is no claim of demonstrated improvement from"}
+{"type":"text","text":"personalization until unchanged and personalized agents are compared on held-out"}
+{"type":"text","text":"rounds. No rankings are carried over from the historical arena."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Retained first-build observations (2026-09-28)"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Nine new engine/controller invariants and 47 historical client tests passed."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"New page desktop/mobile task journeys, live two-tab Reploid races/rematches,"}
+{"type":"text","text":"  replay validation, and a transport-fixture disconnect test passed in Chrome."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Historical UI smoke passed at 1440, 900, and 390 pixels, including fighting,"}
+{"type":"text","text":"  traits, routes, and sprite rendering."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Actual Gemma 3 1B WebGPU inference crossed a real two-tab Reploid data channel"}
+{"type":"text","text":"  on one Mac. The requester fetched zero model weights. The retained"}
+{"type":"text","text":"  [raw diagnostic](meta-muzil-inference-evidence.json) shows ten model-selected"}
+{"type":"text","text":"  legal decisions and a reply draft. **The unpersonalized agent did not finish"}
+{"type":"text","text":"  the task within those ten decisions.** This proves execution, not competent"}
+{"type":"text","text":"  autonomous completion or training improvement. The reply retained the supplied"}
+{"type":"text","text":"  time but still needed human review for perspective and phrasing."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"The real UI model preparation and unload/reload path passed with local weight"}
+{"type":"text","text":"  mirroring; its second load made zero weight requests, exercising OPFS reuse."}
+{"type":"text","text":"  This did not measure public Internet download time or separate physical peers."}
+{"type":"break"}
+{"type":"text","text":"Model quality is a concrete remaining product gap. Models propose commands;"}
+{"type":"text","text":"legal-action validation is enforced by m3t4. Valid syntax and legal controls do"}
+{"type":"text","text":"not guarantee useful choices. Invalid proposals stop the agent and leave the phone available to the"}
+{"type":"text","text":"human. The page does not manufacture task completion or substitute a script."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Model qualification and controller corrections"}
+{"type":"break"}
+{"type":"text","text":"The candidate runner pins the served manifest, records the loaded model identity,"}
+{"type":"text","text":"and compares an unchanged controller with a fixed demonstration fixture on the"}
+{"type":"text","text":"other appointment scenario. Every evaluated move comes from real Doppler"}
+{"type":"text","text":"inference. The fixture supplies training examples only. Qualification requires"}
+{"type":"text","text":"both controllers to finish within the real round duration and reproduce their"}
+{"type":"text","text":"outcomes through replay. Preparation time, first valid action, rejected proposals,"}
+{"type":"text","text":"and actual execution identities are retained. A valid move alone does not pass."}
+{"type":"break"}
+{"type":"text","text":"Local generation now uses the same command prompt, output budget, and explicit"}
+{"type":"text","text":"greedy sampling settings as the mesh."}
+{"type":"text","text":"Previously it inherited Doppler's repetition penalty of 1.1. Demonstrations retain"}
+{"type":"text","text":"their observed text and visible result, select the same app/contact and compatible"}
+{"type":"text","text":"control availability, and precede current observations. Empty and send-ready drafts"}
+{"type":"text","text":"are different demonstration contexts; transient notifications do not discard an"}
+{"type":"text","text":"otherwise relevant example. This prevents unrelated example screens"}
+{"type":"text","text":"from being presented as immediate action suggestions. It does not establish that"}
+{"type":"text","text":"the model learns or improves. Responses identify the model actually loaded."}
+{"type":"break"}
+{"type":"text","text":"The pinned original Qwen3 1.7B checkpoint and its F16 Doppler conversion produced"}
+{"type":"text","text":"identical input and output token IDs on three unmasked greedy checks. Matching the"}
+{"type":"text","text":"sampling settings removed the missing `app:` prefix in the baseline check. Both"}
+{"type":"text","text":"implementations reproduced the old prompt's incorrect demonstration-time copy;"}
+{"type":"text","text":"that failure was not unique to GPU execution. Relevant examples placed before the"}
+{"type":"text","text":"current state corrected the first move in an independent checkpoint probe."}
+{"type":"break"}
+{"type":"text","text":"See the [retained candidate evidence](meta-muzil-model-qualification-evidence.json)."}
+{"type":"field","key":"Gemma Q4 and F16 still failed the full task","space":" ","value":"the unchanged controller proposed an"}
+{"type":"text","text":"unavailable target, and personalized controllers repeated legal but unproductive"}
+{"type":"text","text":"moves. Qwen F16 made legal moves on the Intel helper but both rounds expired;"}
+{"type":"text","text":"first valid actions took 46.7 and 70.6 seconds. Its unchanged controller also"}
+{"type":"text","text":"drafted the wrong appointment time. Late/partial output from the expired trained"}
+{"type":"text","text":"round was rejected. All six recorded outcomes reproduced through replay."}
+{"type":"text","text":"No replacement artifact is published or selected by these experiments."}
+{"type":"text","text":"Transport acceptance and autonomous task completion remain separate gates."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"UI lifecycle proof"}
+{"type":"break"}
+{"type":"text","text":"The `--ui` mesh proof teaches through actual phone controls, then runs the app's"}
+{"type":"text","text":"own agent loop on the other appointment. It records inputs, proposed actions,"}
+{"type":"text","text":"accepted action bindings, saved replays, screenshots, and first valid action time."}
+{"type":"text","text":"The lifecycle gate requires complete replayable rounds during contribution,"}
+{"type":"text","text":"draining, and abrupt executor loss, plus an unaffected concurrent round. It stops"}
+{"type":"text","text":"if the initial round fails. Isolated legal actions cannot satisfy this gate."}
+{"type":"break"}
+{"type":"text","text":"`MUZIL_PROOF_POLICY_URL` selects a pinned candidate policy without changing the"}
+{"type":"text","text":"site default. `MUZIL_REMOTE_STAGE=0` places stage A on the remote CDP browser;"}
+{"type":"text","text":"stage B is local. The default remote stage remains B. The report identifies the"}
+{"type":"text","text":"host count, exact served product source hashes, runtime source lock, and policy"}
+{"type":"text","text":"hash. Local contributors use separate persistent Chrome profiles, removed after"}
+{"type":"text","text":"the run; requesters remain fresh private contexts. Preparation records selective"}
+{"type":"text","text":"verified byte counts and preserves acquisition failures before cleanup. Browser"}
+{"type":"field","key":"storage estimates are approximate","space":" ","value":"a private Chrome test reported ample quota"}
+{"type":"text","text":"but rejected an actual cache write after about 1.5 GB. That preparation correctly"}
+{"type":"text","text":"failed before advertising readiness, and the underlying quota error is surfaced."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Two-host Qwen integration result (2026-09-29 UTC)"}
+{"type":"break"}
+{"type":"text","text":"The [retained real-UI report](meta-muzil-qwen4b-mesh-evidence.json) passes the"}
+{"type":"text","text":"bounded lifecycle gate with Qwen3 4B Instruct 2507 Q4K/F16. Linux executes the"}
+{"type":"text","text":"embedding and first layer; the Mac executes the remaining 35 layers and output."}
+{"type":"text","text":"The human lesson is the first appointment. The agent chooses every move on the"}
+{"type":"text","text":"other appointment, using visible observations and remembered notifications."}
+{"type":"break"}
+{"type":"columns","cells":[" Round "," First valid action "," Completed "," Accepted agent actions "]}
+{"type":"alignment","cells":["---","---:","---:","---:"]}
+{"type":"row","cells":[" Prepared baseline "," 19.555 s "," 79.304 s "," 4 "]}
+{"type":"row","cells":[" Contributor joining "," 26.407 s "," 90.908 s "," 4 "]}
+{"type":"row","cells":[" Executor draining "," 22.228 s "," 83.476 s "," 4 "]}
+{"type":"row","cells":[" Abrupt executor loss "," 49.796 s "," 137.049 s "," 4 "]}
+{"type":"row","cells":[" Concurrent healthy path "," 49.657 s "," 136.908 s "," 4 "]}
+{"type":"break"}
+{"type":"text","text":"All five saved replays reproduce the completed outcome. Both requesting pages"}
+{"type":"text","text":"fetched zero weight files, imported no Doppler execution runtime, and sent or"}
+{"type":"text","text":"received zero binary data-channel bytes. Activation traffic stayed on executor"}
+{"type":"text","text":"links. The newcomer acquired 2,771,424,141 verified bytes for stage B and became"}
+{"type":"text","text":"ready in 18.757 seconds while a round continued. Those bytes came from a local"}
+{"type":"text","text":"artifact server; this is not an Internet download benchmark. First-action delay"}
+{"type":"text","text":"during acquisition increased by 6.852 seconds in this single comparison."}
+{"type":"break"}
+{"type":"text","text":"Draining settled admitted work and released its resident. Abrupt tab loss restarted"}
+{"type":"text","text":"only the affected decision under a new attempt/placement generation; the next"}
+{"type":"text","text":"valid result arrived 37.743 seconds after loss. The concurrent healthy round did"}
+{"type":"text","text":"not restart. Shared compute still increased its latency. Recovery reconstructs"}
+{"type":"text","text":"from authorized input; no generation-state migration is claimed."}
+{"type":"break"}
+{"type":"text","text":"This uses two physical hosts and multiple browser executors on those hosts."}
+{"type":"text","text":"Joining and loss concern browser participants, not a third physical machine or a"}
+{"type":"text","text":"whole-host outage. It does not qualify public discovery, NAT-diverse access,"}
+{"type":"text","text":"long-running availability, signed Capsules, or other models. The first action"}
+{"type":"text","text":"latency remains substantial even though the phone opens without weights."}
+{"type":"break"}
+{"type":"text","text":"The [controller diagnostics](meta-muzil-qwen4b-controller-evidence.json) retain"}
+{"type":"text","text":"the failed variants as well. Earlier profiles repeatedly rewrote the correct"}
+{"type":"text","text":"draft. Preserving visible demonstration results and using the same command"}
+{"type":"text","text":"protocol locally and remotely produced a completed trained fixture. Its unchanged"}
+{"type":"text","text":"engine-fixture baseline still failed to finish within 16 moves. This single task"}
+{"type":"text","text":"does not establish general accuracy or broad improvement from personalization."}
+{"type":"break"}
+{"type":"text","text":"The [candidate test policy](meta-muzil-qwen4b-test-policy.json) pins the exact"}
+{"type":"text","text":"model, piece index and asymmetric plan. Its `/__models/` URLs are local proof"}
+{"type":"text","text":"routes. The production selection remains Gemma; the Qwen artifact has not been"}
+{"type":"text","text":"published or selected for the live site. Doppler's conversion-promotion protocol"}
+{"type":"text","text":"requires human coherence review before catalog/Hugging Face publication."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Simplified opening and harder rounds (2026-09-30)"}
+{"type":"break"}
+{"type":"text","text":"The browser smoke now completes the multi-app intention on desktop and mobile,"}
+{"type":"text","text":"including persisted drafts, saved demonstrations, replay and two-peer rematches."}
+{"type":"text","text":"It also checks keyboard entry, reduced motion, initial zero-weight requests and"}
+{"type":"text","text":"the historical route. Engine tests cover both completion orders, wrong and"}
+{"type":"text","text":"ambiguous details, the latest sent reply, continued interruptions and expiration."}
+{"type":"break"}
+{"type":"text","text":"The retained Qwen integration evidence above applies to the original appointment"}
+{"type":"text","text":"task. Model completion and latency on the harder task have not been measured."}
+{"type":"text","text":"The UI mesh smoke teaches the new task for the next qualification run; changing"}
+{"type":"text","text":"the game does not promote a model or change executor readiness or production flags."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Mini-app interaction checks (2026-09-30)"}
+{"type":"break"}
+{"type":"text","text":"`npm run test:muzil:apps` exercises event, alarm, note, contact and message controls"}
+{"type":"text","text":"in Chrome at 1440, 390 and 320 pixels, including interrupted event drafts,"}
+{"type":"text","text":"app-switch persistence, search, deletion, completed-round replay and overflow."}
+{"type":"text","text":"Engine tests also reject invalid saves and stale controls. Existing phone, race,"}
+{"type":"text","text":"interruption and Doom Scroll browser suites cover the surrounding game."}
+{"type":"text","text":"These checks do not qualify real-model performance on the expanded controls."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Mandatory attention detours and thought layout (2026-10-01)"}
+{"type":"break"}
+{"type":"text","text":"The intention is centered above the phone without a card, border, or side offset."}
+{"type":"text","text":"The simulated iPhone-style banner animates once below the status bar, without a"}
+{"type":"text","text":"full-screen scrim. Banner markup is compared against its last generated string,"}
+{"type":"text","text":"not the browser's normalized SVG serialization, avoiding a repeated entrance"}
+{"type":"text","text":"animation on every timer tick."}
+{"type":"break"}
+{"type":"text","text":"The interruption browser suite checks banner position and DOM identity over time,"}
+{"type":"text","text":"forbidden dismissal/navigation, the full reaction/link chain, manual return to a"}
+{"type":"text","text":"saved draft, centered thought geometry and replay at 1440, 390 and 320 pixels."}
+{"type":"text","text":"Engine tests verify duplicate suppression, the gap between interruptions, queued"}
+{"type":"text","text":"alerts, expiration, and version 1 replay compatibility. Real AI completion on"}
+{"type":"text","text":"these rules has not been qualified."}
+{"type":"break"}
+{"type":"text","text":"`npm run test:muzil:toaster` verifies dial pointer/touch/keyboard input at desktop"}
+{"type":"text","text":"and mobile widths, distinct warm-up/pop animations, shared entry controls, and"}
+{"type":"text","text":"reduced motion. The native range is outside decorative aria-hidden artwork."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Evolving-task validation"}
+{"type":"break"}
+{"type":"text","text":"`test:muzil` covers deterministic seeds, changed facts versus player edits,"}
+{"type":"text","text":"permanent wins, stale drafts and replies, precise versus failed timing, bounded"}
+{"type":"text","text":"follow-ups, sparse versus stepped clocks, edit budgets, agent stale decisions,"}
+{"type":"text","text":"match readiness, three families, replay validation, ties and early series wins."}
+{"type":"text","text":"`test:muzil:evolving` exercises changed details, call waits, vague follow-ups,"}
+{"type":"text","text":"coalesced typing, alarm obligations and result replay at 1440/390/320 pixels."}
+{"type":"text","text":"`test:muzil:match` plays three rounds through actual two-tab Reploid transport,"}
+{"type":"text","text":"retains the connection and starts another match. Those browser tests use human"}
+{"type":"text","text":"controls and simulated clocks; they make no real-model or separate-device claim."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Configurable notification entry (October 2026)"}
+{"type":"break"}
+{"type":"text","text":"The evolving pickup families now embed named notification policies in their"}
+{"type":"field","key":"scenario and replay","space":" ","value":"optional, handle-first, open-required, and explicitly"}
+{"type":"text","text":"required follow-through. The default demanding events require entry, then permit"}
+{"type":"text","text":"leaving the interaction. The photo alert is optional. Policies without reachable"}
+{"type":"text","text":"opening controls are rejected before the round starts. Historical scenarios"}
+{"type":"text","text":"without policy data retain their original notification rules."}
+{"type":"break"}
+{"type":"text","text":"The banner owns swipe gestures and visible equivalent controls. Cancelled"}
+{"type":"text","text":"pointers dispatch nothing; completed swipes dispatch one action and suppress the"}
+{"type":"text","text":"synthetic click. Engine permissions still reject Home, Back and app switching"}
+{"type":"text","text":"while a banner or explicitly compulsory interaction blocks the phone."}
+{"type":"text","text":"Pause/Resume and Leave are real controls outside the simulated phone. Pausing a"}
+{"type":"text","text":"race leaves the match first, so a local pause cannot improve a competitive time."}
+{"type":"break"}
+{"type":"text","text":"Messages retain the editor element during renders and preserve exact whitespace"}
+{"type":"text","text":"in new configured rounds and their replays. Ongoing composition commits before"}
+{"type":"text","text":"queued notification delivery; elapsed wall time still counts when it commits."}
+{"type":"text","text":"No underlying task action runs while composition is pending. Reports distinguish"}
+{"type":"text","text":"handling task updates, unrelated detours, and mixed interruptions where authored"}
+{"type":"text","text":"classification exists. Arrival effects remain in source apps after dismissal."}
+{"type":"break"}
+{"type":"field","key":"Validation","space":" ","value":"Node engine/gesture tests plus a Happy DOM application check cover"}
+{"type":"text","text":"policy permissions, persistent facts, replay, editor identity/selection, composition,"}
+{"type":"text","text":"start timing, pause, leave, and executor availability. These are not native browser,"}
+{"type":"text","text":"autocorrect, dictation, or physical-device swipe qualification. No browser was"}
+{"type":"text","text":"opened and no screenshots were taken for this change. Compute flags and executor"}
+{"type":"text","text":"provisioning are unchanged; requesting play does not install model weights."}

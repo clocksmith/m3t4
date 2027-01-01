@@ -1,0 +1,62 @@
+{"type":"document","version":1,"sha256":"f5bc94e1a1d23d99f116e38c9c371d7a60e3b8288474e8664798a858ccc8517d","eol":"\n"}
+{"type":"heading","level":2,"space":" ","title":"Plasma-Lab Smoke Tests"}
+{"type":"break"}
+{"type":"text","text":"Opt-in, not gates; run them when asked or when changing their path."}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Local sidecar: `npm -w plasma-lab run smoke`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Hosted WebRTC artifact: `npm -w plasma-lab run smoke:webrtc-client-artifact`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Hosted replay verify: `npm -w plasma-lab run smoke:webrtc-replay-verify`"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Hosted seed sweep: `npm -w plasma-lab run smoke:webrtc-seed-sweep`"}
+{"type":"break"}
+{"type":"text","text":"Hosted smokes need `PLASMA_LAB_SMOKE_ORIGIN`, `PLASMA_LAB_SMOKE_ADMIN_TOKEN`,"}
+{"type":"text","text":"and `M3T4_SMOKE_GAME_ORIGIN`. `PLASMA_LAB_SMOKE_REPEAT=N` runs repeat soaks."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Deployment"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`PROVISIONING.doc.jsonl` is the deployment runbook."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Hosting predeploy runs content sync, the client-sim sync check and Mandate"}
+{"type":"text","text":"  sync. It does not refresh the Reploid and Doppler copies in `client/vendor`;"}
+{"type":"text","text":"  run `npm run check:runtime` first, and `npm run sync:runtime` if they are stale."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"With unrelated dirt, deploy from a clean temporary detached worktree so"}
+{"type":"text","text":"  local files do not ship. For Hosting:"}
+{"type":"item","indent":"  ","marker":"1.","space":" ","text":"create a temporary detached worktree at `HEAD` (`git worktree add --detach`)"}
+{"type":"item","indent":"  ","marker":"2.","space":" ","text":"link or install dependencies"}
+{"type":"item","indent":"  ","marker":"3.","space":" ","text":"run `npm -w sim run build`"}
+{"type":"item","indent":"  ","marker":"4.","space":" ","text":"run `firebase deploy --only hosting --project m3ta-ai`"}
+{"type":"item","indent":"  ","marker":"5.","space":" ","text":"remove the temporary worktree"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"After Hosting deploy, verify `/config.js` serves JavaScript and, when"}
+{"type":"text","text":"  relevant, a browser load with no page errors."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Deploy `plasma-lab` separately from arena services."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Never print or commit admin tokens, TURN credentials, Firebase service"}
+{"type":"text","text":"  accounts, or scheduler secrets."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Docs And Claims"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Update `docs/compute-lab-plan.doc.jsonl` (canonical local compute-lab runbook) for"}
+{"type":"text","text":"  operational status, smoke IDs, flags, and rollback notes;"}
+{"type":"text","text":"  `docs/distributed-compute.doc.jsonl` (public-safe claim boundary) for claim"}
+{"type":"text","text":"  language; `../plasma` when task, receipt, validation,"}
+{"type":"text","text":"  or proof contracts change; `../ouroboros` when product strategy or"}
+{"type":"text","text":"  cross-repo roadmap status changes."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Prefer section names and stable concepts over line-number anchors."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Keep About-page language shorter than the docs, inside the same claim"}
+{"type":"text","text":"  boundary."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Frontend And Game Work"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Keep the first screen usable; do not hide app functionality behind"}
+{"type":"text","text":"  landing-page copy."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Preserve deterministic sim behavior unless the task is explicitly balance or"}
+{"type":"text","text":"  mechanics work."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Do not ship private bot logic or opponent configs to public clients."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Render and sprite fixes are provable only in a browser, not from assets:"}
+{"type":"text","text":"  before claiming one, check the affected desktop/mobile layout or canvas, or"}
+{"type":"text","text":"  sprite facing, wall-slide, and mirrored animation."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Local Dirty Files"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Dirty assets, generated sprites, render experiments, and theme status files"}
+{"type":"text","text":"  are user-owned unless the task targets them. Never revert unrelated dirty files."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Keep commits narrow, named for the behavior or status change."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`client/config.js` is tracked public deploy config. Do not put secrets in it."}
+{"type":"break"}

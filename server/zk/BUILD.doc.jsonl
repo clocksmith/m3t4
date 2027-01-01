@@ -1,0 +1,84 @@
+{"type":"document","version":1,"sha256":"c78d88c49d6c4d1b5d5358d0ef950fc7b97e717c4f61395f66ab3d41983fb6a6","eol":"\n"}
+{"type":"heading","level":1,"space":" ","title":"ZK circuit build"}
+{"type":"break"}
+{"type":"text","text":"This directory holds verification artifacts for L3 proof-carrying tier."}
+{"type":"text","text":"Server loads `vkey.json` at boot and registers the `snarkjs-groth16`"}
+{"type":"text","text":"verifier. No vkey → the route rejects proofs with \"no verifier"}
+{"type":"text","text":"registered\"."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Why this is a separate build step"}
+{"type":"break"}
+{"type":"text","text":"The server uses real `snarkjs.groth16.verify()` — no mocks. But"}
+{"type":"text","text":"producing the verification key requires the `circom` compiler (a Rust"}
+{"type":"text","text":"binary) and a trusted-setup ceremony, neither of which run inside the"}
+{"type":"text","text":"server TypeScript build. Production deployments run this once per"}
+{"type":"text","text":"circuit revision and commit the resulting `vkey.json`."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Prerequisites"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"bash"}
+{"type":"code","text":"# Install circom (requires Rust)"}
+{"type":"code","text":"git clone https://github.com/iden3/circom.git"}
+{"type":"code","text":"cd circom && cargo build --release"}
+{"type":"code","text":"# Put `circom` on PATH."}
+{"type":"code","text":""}
+{"type":"code","text":"# Install snarkjs CLI (already a server dependency but exposed as bin)"}
+{"type":"code","text":"npm install -g snarkjs"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Build steps"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"bash"}
+{"type":"code","text":"# 1. Write circuit at server/zk/circuit.circom"}
+{"type":"code","text":"#"}
+{"type":"code","text":"#    Example minimal circuit: know preimage of a SHA-256 commitment."}
+{"type":"code","text":"#    For a real m3t4 L3, the circuit would encode:"}
+{"type":"code","text":"#      - config is a 12-element fixed-point vector"}
+{"type":"code","text":"#      - sum(|config_i|) ≤ 360 (budget legality)"}
+{"type":"code","text":"#      - hash(config || salt) == public_commitment"}
+{"type":"code","text":"#      - (advanced) action stream matches approved_brain(obs, config)"}
+{"type":"code","text":"#"}
+{"type":"code","text":"# 2. Compile to r1cs + wasm + sym"}
+{"type":"code","text":"circom circuit.circom --r1cs --wasm --sym -o ."}
+{"type":"code","text":""}
+{"type":"code","text":"# 3. Powers-of-tau ceremony (one-time, reusable across circuits of the"}
+{"type":"code","text":"#    same size bound). Use an existing one from a public ceremony if"}
+{"type":"code","text":"#    possible — e.g. https://github.com/iden3/snarkjs/#7-prepare-phase-2"}
+{"type":"code","text":"snarkjs powersoftau new bn128 12 pot12_0000.ptau -v"}
+{"type":"code","text":"snarkjs powersoftau contribute pot12_0000.ptau pot12_0001.ptau --name=\"first\" -v"}
+{"type":"code","text":"snarkjs powersoftau prepare phase2 pot12_0001.ptau pot12_final.ptau -v"}
+{"type":"code","text":""}
+{"type":"code","text":"# 4. Circuit-specific zkey"}
+{"type":"code","text":"snarkjs groth16 setup circuit.r1cs pot12_final.ptau circuit_0000.zkey"}
+{"type":"code","text":"snarkjs zkey contribute circuit_0000.zkey circuit_final.zkey --name=\"first\" -v"}
+{"type":"code","text":""}
+{"type":"code","text":"# 5. Export verification key"}
+{"type":"code","text":"snarkjs zkey export verificationkey circuit_final.zkey vkey.json"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"After the build"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Commit `server/zk/vkey.json` to the repo (it's a verification key,"}
+{"type":"text","text":"  safe to publish)."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`circuit_final.zkey` + `circuit_js/circuit.wasm` go to the **prover**"}
+{"type":"text","text":"  side (client or separate prover service). These are what generate"}
+{"type":"text","text":"  proofs."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Server boot should log: `[zk] loaded Groth16 vkey (curve=bn128, nPublic=N)`."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Submit a real proof via `POST /api/proof/zk/submit` with:"}
+{"type":"item","indent":"  ","marker":"-","space":" ","text":"`proofSystem: \"snarkjs-groth16\"`"}
+{"type":"item","indent":"  ","marker":"-","space":" ","text":"`proofBytesB64`: base64 of JSON-encoded `{pi_a, pi_b, pi_c}` from"}
+{"type":"text","text":"    snarkjs `groth16.prove`"}
+{"type":"item","indent":"  ","marker":"-","space":" ","text":"`publicInputs`: array of field elements matching the circuit's"}
+{"type":"text","text":"    public signals (commitment, budget bound, etc)"}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"What's NOT in this build"}
+{"type":"break"}
+{"type":"text","text":"The full brain-v3 state machine in circuit form is deferred. The"}
+{"type":"text","text":"circuit here would only prove **config legality under commitment**"}
+{"type":"text","text":"(L1 + L3 hybrid: prove the committed config is budget-legal without"}
+{"type":"text","text":"revealing it). Full L3 (prove the action log was generated by the"}
+{"type":"text","text":"approved brain from a hidden legal config) is multi-week engineering:"}
+{"type":"text","text":"re-express the stateful 5-mode brain as constraints, add fixed-point"}
+{"type":"text","text":"arithmetic for every float operation, encode rolling opp-model"}
+{"type":"text","text":"buffers as arrays. Out of scope until private-config ranked is a"}
+{"type":"text","text":"confirmed product promise."}

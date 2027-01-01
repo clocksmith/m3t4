@@ -1,0 +1,137 @@
+{"type":"document","version":1,"sha256":"ded08657c1324dcc7e071a8ebde9108568088c094d08e15dd9ec6f4d51d7dd1d","eol":"\n"}
+{"type":"heading","level":1,"space":" ","title":"Distributed Compute Claim Boundary"}
+{"type":"break"}
+{"type":"text","text":"This document defines what m3t4 can and cannot claim about browser distributed"}
+{"type":"text","text":"compute."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Current claim"}
+{"type":"break"}
+{"type":"text","text":"m3t4 supports opt-in advisory browser compute for public deterministic"}
+{"type":"text","text":"workloads. Firebase Functions mint assignments, keep expected hashes private,"}
+{"type":"text","text":"and validate submitted output hashes before counting receipts. Browsers execute"}
+{"type":"text","text":"work in an off-thread plasma worker, prefer WebRTC peer execution, and fall back"}
+{"type":"text","text":"to local worker execution when peers are unavailable."}
+{"type":"break"}
+{"type":"text","text":"Safe public phrasing:"}
+{"type":"break"}
+{"type":"text","text":"> Opted-in browsers can run public deterministic compute jobs. Results are"}
+{"type":"text","text":"> receipt-bound and accepted only after Firebase Functions validate the output"}
+{"type":"text","text":"> hash against a server-held expected hash. This does not affect ranked match"}
+{"type":"text","text":"> authority."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"What is true"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Compute is opt-in."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Anonymous Firebase Auth can identify unauthenticated workers."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Assignments are public-input deterministic chunks."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Server-held expected hashes are not returned to the browser."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Receipts bind assignment, task, chunk, kernel, input hash, output hash,"}
+{"type":"text","text":"  transport, execution mode, and client version."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"WebRTC can carry work/results between browsers."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Local browser worker fallback keeps the system useful without enough peers."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"WebGPU-capable browsers can receive WebGPU-preferred lanes."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Aggregate public stats can be shown without exposing private stable configs."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"What is not true"}
+{"type":"break"}
+{"type":"text","text":"Do not claim:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"ranked matches run on untrusted peers"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"browsers are trusted hardware"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"GPU execution is attested"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"anonymous compute is Sybil-resistant"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"private configs or hidden brain logic are sent to workers"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"compute receipts can mutate Elo or ranked scheduling"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"WebRTC transport by itself proves correctness"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"every game frame is a science frame"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"fused-kernel or shared-buffer compute is production-ready"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"public users can propose arbitrary workloads"}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Workloads allowed in the Firebase path"}
+{"type":"break"}
+{"type":"text","text":"Allowed workloads are deterministic, bounded, and public:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"small integer searches"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"public preset seed sweeps"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"public exploit-search scans"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"public asset/image/microscopy tile analysis"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"synthetic/public genome k-mer histograms"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"protein-adjacent public residue-window contact maps"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Mandelbrot and heat-diffusion tiles"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"tensor tiles"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"device witness fixtures"}
+{"type":"break"}
+{"type":"text","text":"Disallowed workloads:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"private ranked config evaluation"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"hidden brain policy execution"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"arbitrary user-submitted code"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"private image/model/data inference"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"canonical ranked match execution"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"training workloads without a validator story"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"tasks needing tolerance-based scientific judgment unless the validator is"}
+{"type":"text","text":"  explicitly designed for that tolerance"}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Receipt boundary"}
+{"type":"break"}
+{"type":"text","text":"A Firebase compute receipt proves only:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"the Function issued an assignment to an authenticated worker session"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"the submitted output hash matched the expected hash stored server-side"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"the receipt was accepted or rejected by the current validation policy"}
+{"type":"break"}
+{"type":"text","text":"It does not prove:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"who physically operated the device"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"that a GPU was honest"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"that the result came from the claimed browser rather than another local tool"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"that the worker is unique across identities"}
+{"type":"break"}
+{"type":"text","text":"This is still useful because the jobs are public and deterministic. The receipt"}
+{"type":"text","text":"is an accounting and validation record, not a hardware attestation."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Authority separation"}
+{"type":"break"}
+{"type":"text","text":"Ranked authority lives in baked static artifacts or Firebase Functions live"}
+{"type":"text","text":"match execution. Browser compute is separate."}
+{"type":"break"}
+{"type":"text","text":"Allowed bridge:"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"text"}
+{"type":"code","text":"public game artifact -> public compute assignment -> accepted receipt -> public badge/stat"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"text","text":"Forbidden bridge:"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"text"}
+{"type":"code","text":"compute receipt -> Elo mutation"}
+{"type":"code","text":"compute receipt -> private config access"}
+{"type":"code","text":"compute receipt -> match scheduling authority"}
+{"type":"code","text":"compute receipt -> roster release authority"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"WebRTC language"}
+{"type":"break"}
+{"type":"text","text":"Safe language:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"\"WebRTC peer execution is attempted before local fallback.\""}
+{"type":"item","indent":"","marker":"-","space":" ","text":"\"WebRTC reduces server data transfer when peers are available.\""}
+{"type":"item","indent":"","marker":"-","space":" ","text":"\"Firebase Functions remain the notary and validator.\""}
+{"type":"break"}
+{"type":"text","text":"Unsafe language:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"\"serverless proof\""}
+{"type":"item","indent":"","marker":"-","space":" ","text":"\"trustless GPU compute\""}
+{"type":"item","indent":"","marker":"-","space":" ","text":"\"decentralized ranked matches\""}
+{"type":"item","indent":"","marker":"-","space":" ","text":"\"the swarm decides match results\""}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Public UI copy rule"}
+{"type":"break"}
+{"type":"text","text":"Use short, concrete wording:"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"\"Opt in to run public verification and science-shaped kernels.\""}
+{"type":"item","indent":"","marker":"-","space":" ","text":"\"Receipts are advisory and do not affect ranked matches.\""}
+{"type":"item","indent":"","marker":"-","space":" ","text":"\"Your browser computes only public chunks; private bot configs are not sent to"}
+{"type":"text","text":"  compute workers.\""}
+{"type":"break"}
+{"type":"text","text":"Avoid broad claims about AI training, private inference, or guaranteed rewards."}

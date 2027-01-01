@@ -1,0 +1,76 @@
+{"type":"document","version":1,"sha256":"46d44a2e352fd64bcceca884d4227831c9864168abf3cb41f10ddad61f717033","eol":"\n"}
+{"type":"heading","level":1,"space":" ","title":"Roster appearance follow-up"}
+{"type":"break"}
+{"type":"text","text":"The user screenshot (`libfile_a87da953c95c81918b452aeebea4ea29`) was downloaded"}
+{"type":"text","text":"through the supported Library helper into this task's executor, verified locally"}
+{"type":"text","text":"as a readable 918x2048 PNG, and visually inspected. It shows the **home-page"}
+{"type":"text","text":"portrait cards**, where Jensen and Elon have smaller/inset heads and a different"}
+{"type":"text","text":"facial rendering style. It is not a screenshot of the battle sprite rig."}
+{"type":"break"}
+{"type":"text","text":"The equal-scale baseline reproduces that finding on source main `0e6f0cb`."}
+{"type":"text","text":"All home cards use the same outer viewport, but the portrait art has different"}
+{"type":"text","text":"internal framing. The first substantial opaque crown row occupied these"}
+{"type":"text","text":"fractions of the neutral portrait viewport:"}
+{"type":"break"}
+{"type":"columns","cells":[" Fighter "," Before "," After "]}
+{"type":"alignment","cells":[" --- "," ---: "," ---: "]}
+{"type":"row","cells":[" sama "," 5.2% "," 5.2% "]}
+{"type":"row","cells":[" darrius "," 6.3% "," 6.5% "]}
+{"type":"row","cells":[" demis "," 7.3% "," 7.3% "]}
+{"type":"row","cells":[" mark "," 1.0% "," 1.0% "]}
+{"type":"row","cells":[" jensen "," 13.9% "," 4.7% "]}
+{"type":"row","cells":[" elon "," 15.3% "," 7.7% "]}
+{"type":"break"}
+{"type":"text","text":"Hair volume remains character-specific; the correction aligns framing without"}
+{"type":"text","text":"making every skull or hairstyle identical. Battle rigs retain their common"}
+{"type":"text","text":"56px standing height and 10x12px head footprint."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Changes"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Jensen's portrait sheet was redrawn against the actual Sama portrait sheet"}
+{"type":"text","text":"  for pixel density, dark outline, flat shading and larger adult bust framing."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Elon's rig head and portraits now read as older and less idealized: softer"}
+{"type":"text","text":"  jaw, fuller cheeks, modest under-eye bags and subtle age lines. Dark swept"}
+{"type":"text","text":"  hair, clothing and restrained identity remain; no exaggerated caricature."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Darrius's rig and portraits now use very dark hair and a lighter neutral"}
+{"type":"text","text":"  complexion, including neck and hands. The existing `darrius` ID is preserved."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"All five accepted PNGs are built-in imagegen edits of viewed references,"}
+{"type":"text","text":"  copied byte-for-byte at 1254x1254 with alpha. There was no raster recoloring,"}
+{"type":"text","text":"  resizing or compositing through Python or another image editor. Exact prompt"}
+{"type":"text","text":"  history is in `roster-appearance-prompts-2026-10-23.json`."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"`portraitCellCrop` and `portraitSourceRect` align Jensen/Elon bust cells in"}
+{"type":"text","text":"  Canvas; equivalent home CSS is checked against the shared crop in the browser."}
+{"type":"text","text":"  The crop is explicit source metadata, not a bitmap rewrite. Full-body cell 3"}
+{"type":"text","text":"  keeps its full cell. Watch countdown portraits now derive 2x2 cell sizes from"}
+{"type":"text","text":"  natural image dimensions instead of assuming a 192px sheet."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Revised PNG URLs are versioned because Hosting caches images for one hour."}
+{"type":"text","text":"  This avoids showing the old faces after a future deployment. Hosting config"}
+{"type":"text","text":"  was not changed."}
+{"type":"break"}
+{"type":"text","text":"No weapon assets, socket coordinates, bone lengths, animation timelines,"}
+{"type":"text","text":"simulation source or browser simulation bundle changed. The rig loader only"}
+{"type":"text","text":"received revised asset URLs. Original checkout edits were left untouched."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Verification and artifacts"}
+{"type":"break"}
+{"type":"item","indent":"","marker":"-","space":" ","text":"106 client tests pass, including 17 focused asset/portrait/rig checks."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Neutral portrait pixels now start within the top 10% of every common viewport."}
+{"type":"text","text":"  CSS and Canvas address the same cropped pixels across all expression cells"}
+{"type":"text","text":"  and both 192px/1254px sheet resolutions."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"The unchanged Darrius legacy body atlas still satisfies its original alpha"}
+{"type":"text","text":"  and dimension contract. The portrait is now an intentional imagegen redraw,"}
+{"type":"text","text":"  so its retired palette-only alpha digest was replaced by the shared framing"}
+{"type":"text","text":"  checks rather than retained as a misleading requirement."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"All six rig file hashes match updated provenance."}
+{"type":"item","indent":"","marker":"-","space":" ","text":"Headless Chromium captures at desktop and mobile widths show all six at"}
+{"type":"text","text":"  identical portrait/body scales, both facings, all 24 weapon poses, wall-slide,"}
+{"type":"text","text":"  dive and KO. Actual Duel UI captures also pass with no page errors or"}
+{"type":"text","text":"  horizontal overflow; mobile emulation includes touch controls."}
+{"type":"break"}
+{"type":"field","key":"Task artifacts","space":" ","value":"`appearance-before/`, `appearance-after/`, `appearance-motion/`,"}
+{"type":"text","text":"`appearance-game/`, `appearance-measurements.json`, `appearance-focused-tests.txt`,"}
+{"type":"text","text":"and `appearance-client-tests.txt`. The before/after review is packaged as"}
+{"type":"text","text":"`appearance-review.pdf` for Library delivery."}
+{"type":"break"}
+{"type":"text","text":"This pass is source-only. No Firebase deployment, Firestore migration or live"}
+{"type":"text","text":"two-peer/physical-device qualification was performed."}

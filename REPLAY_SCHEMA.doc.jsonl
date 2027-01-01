@@ -1,0 +1,154 @@
+{"type":"document","version":1,"sha256":"2359414a08974c6da77fba017344b1056b0c0d5450bff0749b0128b19e48917b","eol":"\n"}
+{"type":"heading","level":1,"space":" ","title":"Canonical Replay Artifact v1"}
+{"type":"break"}
+{"type":"text","text":"A replay artifact is the durable record needed to replay a match from the same"}
+{"type":"text","text":"initial state. It is not the live websocket frame stream. Frames are optional"}
+{"type":"text","text":"presentation data; the canonical source of truth is the initial state plus the"}
+{"type":"text","text":"packed action log."}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Root"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"json"}
+{"type":"code","text":"{"}
+{"type":"code","text":"  \"schema\": \"m3t4.replay\","}
+{"type":"code","text":"  \"version\": 1,"}
+{"type":"code","text":"  \"createdAt\": \"2026-04-17T00:00:00.000Z\","}
+{"type":"code","text":"  \"sim\": {},"}
+{"type":"code","text":"  \"match\": {},"}
+{"type":"code","text":"  \"players\": [{}, {}],"}
+{"type":"code","text":"  \"initial\": {},"}
+{"type":"code","text":"  \"actions\": {},"}
+{"type":"code","text":"  \"result\": {},"}
+{"type":"code","text":"  \"integrity\": {},"}
+{"type":"code","text":"  \"frames\": {}"}
+{"type":"code","text":"}"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Required Sections"}
+{"type":"break"}
+{"type":"text","text":"`sim` identifies the ruleset that must interpret the recording. Ranked"}
+{"type":"field","key":"artifacts must include at least one build binding","space":" ","value":"`sourceHash` or"}
+{"type":"text","text":"`constantsHash`. Practice/test/generated artifacts may omit them, but replay"}
+{"type":"text","text":"tools should surface a warning because unbound artifacts can silently diverge"}
+{"type":"text","text":"under a different simulator build."}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"json"}
+{"type":"code","text":"{"}
+{"type":"code","text":"  \"packageName\": \"@m3t4/sim\","}
+{"type":"code","text":"  \"ruleset\": \"m3t4-sim-v1\","}
+{"type":"code","text":"  \"stepHz\": 120,"}
+{"type":"code","text":"  \"packageVersion\": \"optional\","}
+{"type":"code","text":"  \"sourceHash\": \"optional\","}
+{"type":"code","text":"  \"constantsHash\": \"required for ranked if sourceHash absent\""}
+{"type":"code","text":"}"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"text","text":"`match` stores the immutable match identity:"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"json"}
+{"type":"code","text":"{"}
+{"type":"code","text":"  \"matchId\": \"ranked-abc123\","}
+{"type":"code","text":"  \"mode\": \"ranked\","}
+{"type":"code","text":"  \"seed\": 123,"}
+{"type":"code","text":"  \"stageId\": \"datacenter\","}
+{"type":"code","text":"  \"startedAt\": \"optional\""}
+{"type":"code","text":"}"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"text","text":"`players` has exactly two entries. `side` is canonical: `0` is left/P1, `1` is"}
+{"type":"text","text":"right/P2. `config` is optional for private bots because the action log is enough"}
+{"type":"text","text":"to replay physics, but `configHash` should be present whenever config is hidden."}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"json"}
+{"type":"code","text":"{"}
+{"type":"code","text":"  \"side\": 0,"}
+{"type":"code","text":"  \"kind\": \"brain\","}
+{"type":"code","text":"  \"tier\": \"user\","}
+{"type":"code","text":"  \"label\": \"slot name or human label\","}
+{"type":"code","text":"  \"handle\": \"optional\","}
+{"type":"code","text":"  \"userId\": \"optional\","}
+{"type":"code","text":"  \"slotId\": \"optional\","}
+{"type":"code","text":"  \"slotName\": \"optional\","}
+{"type":"code","text":"  \"controls\": \"optional string or { scheme, bindings } snapshot for humans\","}
+{"type":"code","text":"  \"config\": \"optional BrainConfig snapshot\","}
+{"type":"code","text":"  \"configHash\": \"stable hash of config if available\""}
+{"type":"code","text":"}"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"text","text":"`initial` embeds snapshots, not only IDs, so a replay can survive future stage or"}
+{"type":"text","text":"character changes:"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"json"}
+{"type":"code","text":"{"}
+{"type":"code","text":"  \"stage\": \"Stage object\","}
+{"type":"code","text":"  \"chars\": [\"Character P1\", \"Character P2\"]"}
+{"type":"code","text":"}"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"text","text":"`actions` is the canonical replay stream:"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"json"}
+{"type":"code","text":"{"}
+{"type":"code","text":"  \"encoding\": \"decision-action-pairs-v1\","}
+{"type":"code","text":"  \"bytesBase64\": \"base64 Uint8Array\","}
+{"type":"code","text":"  \"byteLength\": 2000,"}
+{"type":"code","text":"  \"decisionTicks\": 1000,"}
+{"type":"code","text":"  \"hash\": \"fnv1a32\""}
+{"type":"code","text":"}"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"field","key":"Each decision tick contributes two bytes","space":" ","value":"packed P1 `Action`, then packed P2"}
+{"type":"text","text":"`Action`. Bits match `packAction`: left=1, right=2, up=4, down=8, action=16."}
+{"type":"text","text":"Freeze and round-pause ticks consume no bytes; the replay decoder advances those"}
+{"type":"text","text":"from world state exactly like the sim does."}
+{"type":"break"}
+{"type":"text","text":"`result` mirrors the public match result without embedding the raw byte array:"}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"json"}
+{"type":"code","text":"{"}
+{"type":"code","text":"  \"winner\": 0,"}
+{"type":"code","text":"  \"finalScore\": [3, 1],"}
+{"type":"code","text":"  \"finalRounds\": [2, 0],"}
+{"type":"code","text":"  \"ticks\": 12345,"}
+{"type":"code","text":"  \"logHash\": \"existing sim action hash\""}
+{"type":"code","text":"}"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"text","text":"`integrity` stores stable hashes for quick validation. These are 32-bit FNV-1a"}
+{"type":"text","text":"hashes for corruption detection and cache identity only. They are not"}
+{"type":"text","text":"cryptographic and are not an anti-cheat or replay-forgery boundary."}
+{"type":"break"}
+{"type":"text","text":"Decoders MUST recompute every entry from the in-artifact payload and compare"}
+{"type":"text","text":"against the stored value before running the sim (`verifyReplayIntegrityV1`)."}
+{"type":"text","text":"Without this check, a mutation of `initial.stage` or `players[i].config`"}
+{"type":"text","text":"would silently produce a different replay outcome."}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"json"}
+{"type":"code","text":"{"}
+{"type":"code","text":"  \"stageHash\": \"fnv1a32\","}
+{"type":"code","text":"  \"charsHash\": \"fnv1a32\","}
+{"type":"code","text":"  \"playerHashes\": [\"fnv1a32\", \"fnv1a32\"],"}
+{"type":"code","text":"  \"actionLogHash\": \"fnv1a32\","}
+{"type":"code","text":"  \"frameLogHash\": \"optional\""}
+{"type":"code","text":"}"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"heading","level":2,"space":" ","title":"Optional Frames"}
+{"type":"break"}
+{"type":"text","text":"`frames` can cache visual frames for streaming, scrubbing, or debugging. The"}
+{"type":"text","text":"frame payload is intentionally opaque to the v1 replay schema; compatibility is"}
+{"type":"text","text":"gated by `frames.encoding`, not by the canonical action-log schema."}
+{"type":"break"}
+{"type":"startCode","indent":"","marker":"```","language":"json"}
+{"type":"code","text":"{"}
+{"type":"code","text":"  \"encoding\": \"trace-frames-v1\","}
+{"type":"code","text":"  \"stride\": 1,"}
+{"type":"code","text":"  \"frameCount\": 12345,"}
+{"type":"code","text":"  \"hash\": \"fnv1a32\","}
+{"type":"code","text":"  \"frames\": [\"opaque trace-frames-v1 payload\"]"}
+{"type":"code","text":"}"}
+{"type":"endCode","marker":"```"}
+{"type":"break"}
+{"type":"text","text":"Frames are not authoritative for match outcome. Exact replay reconstructs the"}
+{"type":"text","text":"world from `initial` and `actions`, then compares `result.logHash` and the final"}
+{"type":"text","text":"score/round/tick fields."}
